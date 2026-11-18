@@ -1,8 +1,22 @@
 <p align="center">
-  <a href="https://dawnilove.github.io/JetDeck/"><img src="docs/banner.png" alt="JetDeck — Jetson에 특화된 SSH 작업 공간"></a>
+  <a href="https://dawnilove.github.io/JetDeck/"><img src="docs/banner.svg" alt="JetDeck: 흩어진 창 다섯 개를 작업 공간 한 개로 합치는 Jetson용 SSH 앱"></a>
 </p>
 
 <h3 align="center">젯슨 하나 다루는데 창 다섯 개 띄우지 마세요.</h3>
+
+<p align="center">
+  <a href="https://github.com/Dawnilove/JetDeck/releases/latest"><b>다운로드 (Windows, Linux AppImage)</b></a>
+  &nbsp;|&nbsp;
+  <a href="https://dawnilove.github.io/JetDeck/"><b>사이트에서 써 보기</b></a>
+</p>
+
+## 3단계로 시작
+
+1. **받기**: [Releases](https://github.com/Dawnilove/JetDeck/releases/latest)에서 Windows 설치 파일이나 Linux AppImage를 받아 실행해요.
+2. **연결**: **새 연결**에 기기 IP, 사용자 이름, 비밀번호를 넣고 **저장 후 연결**을 눌러요. USB 케이블로 직접 연결했다면 `192.168.55.1`이에요.
+3. **작업**: 왼쪽에서 파일을 열고, 아래에서 명령을 실행하고, 오른쪽에서 상태를 봐요. 모든 기능은 `Ctrl`+`Shift`+`P`에 있어요.
+
+---
 
 <p align="center">
   터미널 · 원격 편집 · 시스템 모니터 · ROS2 · 파일 전송 · 포트 포워딩 · 시리얼 콘솔 · MCP 연결(Claude 등)<br>

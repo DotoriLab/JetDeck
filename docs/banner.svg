@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 400" width="1280" height="400" role="img" aria-labelledby="t d">
+  <title id="t">JetDeck</title>
+  <desc id="d">흩어진 창 다섯 개가 JetDeck 작업 공간 한 개의 칸으로 합쳐지는 그림. 젯슨 하나 다루는데 창 다섯 개 띄우지 마세요.</desc>
+  <rect width="1280" height="400" rx="16" fill="#1B1F29"/>
+
+  <!-- 왼쪽: 글 -->
+  <g font-family="'Nanum Gothic Coding','D2Coding',Consolas,'Malgun Gothic',monospace">
+    <text x="64" y="104" fill="#A3E06B" font-size="40" font-weight="700">JetDeck</text>
+    <text x="64" y="184" fill="#EEF1F5" font-size="38" font-weight="700">젯슨 하나 다루는데</text>
+    <text x="64" y="234" fill="#EEF1F5" font-size="38" font-weight="700">창 다섯 개 띄우지 마세요.</text>
+  </g>
+  <text x="64" y="300" fill="#A3ADBE" font-size="20" font-family="'Pretendard','Malgun Gothic','Apple SD Gothic Neo',sans-serif">터미널, 편집기, 모니터, ROS2, 시리얼을 한 창에. 기기에는 SSH 서버만.</text>
+
+  <!-- 가운데: 흩어진 창 다섯 개 -->
+  <g stroke="#3A4252" stroke-width="2" fill="#2A303C">
+    <rect x="690" y="70" width="120" height="84" rx="6" transform="rotate(-6 750 112)"/>
+    <rect x="730" y="150" width="110" height="74" rx="6" transform="rotate(5 785 187)"/>
+    <rect x="676" y="200" width="120" height="80" rx="6" transform="rotate(-3 736 240)"/>
+    <rect x="744" y="262" width="100" height="70" rx="6" transform="rotate(7 794 297)"/>
+    <rect x="700" y="120" width="96" height="66" rx="6" transform="rotate(3 748 153)"/>
+  </g>
+
+  <!-- 오른쪽: 작업 공간 한 개 -->
+  <g>
+    <rect x="904" y="64" width="312" height="272" rx="10" fill="#222733" stroke="#A3E06B" stroke-width="2"/>
+    <rect x="920" y="80" width="280" height="20" rx="4" fill="#2A303C"/>
+    <rect x="928" y="86" width="8" height="8" rx="2" fill="#A3E06B"/>
+    <g fill="#2A303C" stroke="#3A4252" stroke-width="1.5">
+      <rect x="920" y="110" width="172" height="140" rx="5"/>
+      <rect x="1100" y="110" width="100" height="84" rx="5"/>
+      <rect x="1100" y="202" width="100" height="48" rx="5"/>
+      <rect x="920" y="258" width="172" height="62" rx="5"/>
+      <rect x="1100" y="258" width="100" height="62" rx="5"/>
+    </g>
+    <g fill="#A3E06B">
+      <rect x="932" y="126" width="80" height="6" rx="3"/>
+      <rect x="932" y="140" width="120" height="6" rx="3" opacity=".55"/>
+      <rect x="944" y="154" width="96" height="6" rx="3" opacity=".55"/>
+      <rect x="1112" y="128" width="70" height="6" rx="3"/>
+      <rect x="1112" y="144" width="50" height="6" rx="3"/>
+      <rect x="1112" y="160" width="62" height="6" rx="3"/>
+      <rect x="932" y="272" width="140" height="6" rx="3" opacity=".55"/>
+      <rect x="1112" y="216" width="56" height="6" rx="3" opacity=".55"/>
+      <rect x="1112" y="272" width="70" height="6" rx="3" opacity=".55"/>
+    </g>
+  </g>
+
+  <!-- 사이: 다섯 → 하나 -->
+  <path d="M862 200 H892" stroke="#A3E06B" stroke-width="3" stroke-linecap="round"/>
+  <path d="M882 190 L894 200 L882 210" stroke="#A3E06B" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
