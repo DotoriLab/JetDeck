@@ -5,9 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>JetDeck: Jetson에 특화된 SSH 작업 공간</title>
 <meta name="description" content="터미널, 원격 편집, 시스템 모니터, ROS2, 파일 전송, 시리얼이 한 창에. Jetson에 특화됐지만 SSH가 되는 리눅스 기기는 모두 연결돼요. 기기에는 SSH 서버 말고 아무것도 설치하지 않아요.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://dawnilove.github.io/JetDeck/">
 <meta property="og:title" content="JetDeck: Jetson에 특화된 SSH 작업 공간">
 <meta property="og:description" content="젯슨 하나 다루는데 창 다섯 개 띄우지 마세요.">
 <meta property="og:image" content="https://dawnilove.github.io/JetDeck/banner.png">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="icon.png">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -473,13 +476,13 @@ figcaption { color: var(--color-muted); font-size: var(--text-sm); margin-top: v
               <li>내 PC에서 코드는 실행되지 않고, 읽기로 증명된 명령만 묻지 않고 실행</li>
               <li>외부 팩은 명령 전문을 읽고 허용해야 켜져요</li>
               <li>5.1: 끝나지 않는 출력을 실시간 로그로 보고, 팩에 입력 칸을 넣을 수 있어요</li>
-              <li>5.2: 읽기 명령을 되풀이해서 숫자를 시계열 그래프로 그려요 (공식 “센서 그래프”: 온도, 메모리, 부하, GPU, 팬)</li>
+              <li>5.2: 읽기 명령을 되풀이해서 숫자를 시계열 그래프로 그려요 (공식 "센서 그래프": 온도, 메모리, 부하, GPU, 팬)</li>
               <li>5.3: 폴더를 열면 파일 옆에 작은 표시(Git 상태 등)를 붙이는 탐색기 배지. 읽기 명령만, 끌 수 있어요</li>
+              <li>5.4: ROS2 launch 실행, bag 재생, 녹화를 팩으로도 써 볼 수 있어요 (공식 "ROS2 실시간, launch, bag" 베타, 기본 꺼짐, 실행할 때마다 확인). 팩에 정지 유예(<code>stopGrace</code>)를 적을 수 있어요</li>
               <li>5.5: 플러그인 관리의 <b>모음</b> 탭에서 관리자가 읽어 본 팩을 서명된 목록으로 보고 설치해요 (첫 공개 팩 3개: USB, 카메라 / 네트워크 / 저장 공간 점검). 처음 열 때 보내는 정보를 안내하고, 설치한 팩도 허용 창에서 명령을 읽고 허용해야 켜져요</li>
               <li>5.6: 모음에서 받은 팩이 <b>철회</b>되면 앱이 자동으로 꺼요(하루 1번 확인, 끌 수 있어요). 모음에 <b>업데이트 있음</b> 표시와 <b>신고</b> 버튼, 누구나 PR로 팩을 제출할 수 있어요(자동 검사 + 관리자 심사)</li>
-              <li>6.1: 팩이 <b>이 PC의 시리얼 포트를 읽기만</b> 할 수 있어요. 포트는 실행할 때마다 내가 고르고, 장치로 아무것도 보내지 않아요. 일부 장치는 포트를 열 때 다시 시작해요 (공식 “UART 로그” 베타, 기본 꺼짐)</li>
-              <li>6.0: 팩이 <b>권한</b>으로 파일 받기, 올리기와 터널을 쓸 수 있어요. 팩이 정한 폴더, 포트 안에서만, 내 PC 경로는 내가 고르고, 올리기와 터널은 확인 창 (공식 “파일 전송”, “웹 터널” 베타, 기본 꺼짐)</li>
-              <li>5.4: ROS2 launch 실행, bag 재생, 녹화를 팩으로도 써 볼 수 있어요 (공식 “ROS2 실시간, launch, bag” 베타, 기본 꺼짐, 실행할 때마다 확인). 팩에 정지 유예(<code>stopGrace</code>)를 적을 수 있어요</li>
+              <li>6.0: 팩이 <b>권한</b>으로 파일 받기, 올리기와 터널을 쓸 수 있어요. 팩이 정한 폴더, 포트 안에서만, 내 PC 경로는 내가 고르고, 올리기와 터널은 확인 창 (공식 "파일 전송", "웹 터널" 베타, 기본 꺼짐)</li>
+              <li>6.1: 팩이 <b>이 PC의 시리얼 포트를 읽기만</b> 할 수 있어요. 포트는 실행할 때마다 내가 고르고, 장치로 아무것도 보내지 않아요. 일부 장치는 포트를 열 때 다시 시작해요 (공식 "UART 로그" 베타, 기본 꺼짐)</li>
             </ul>
           </article>
           <article class="shot-panel" data-name="기기 관리">
