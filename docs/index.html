@@ -440,7 +440,7 @@ figcaption { color: var(--color-muted); font-size: var(--text-sm); margin-top: v
           <article class="shot-panel" data-name="파일 비교, 탭 복원">
             <img class="shot" loading="lazy" src="images/diff.png" width="1264" height="761" alt="기기의 저장된 파일과 편집 내용을 나란히 비교하는 화면">
             <h3>파일 비교, 탭 복원</h3><ul>
-              <li>“Device와 비교”로 기기에 저장된 파일과 지금 내용을 나란히 보기</li>
+              <li>"Device와 비교"로 기기에 저장된 파일과 지금 내용을 나란히 보기</li>
               <li>저장하려는데 기기에서 파일이 바뀌었으면 달라진 부분을 보고 덮어쓰기</li>
               <li>다시 연결하면 열어 둔 파일 탭이 돌아와요 (저장 안 한 내용은 제외)</li>
             </ul>
@@ -449,8 +449,8 @@ figcaption { color: var(--color-muted); font-size: var(--text-sm); margin-top: v
             <img class="shot narrow" loading="lazy" src="images/badges.png" width="226" height="366" alt="탐색기의 배지: 파일 옆 작은 표시, 폴더 점, 브랜치 이름, 위험한 저장소 경고">
             <h3>탐색기 배지 (플러그인)</h3><ul>
               <li>폴더를 열면 팩의 읽기 명령이 저절로 돌고, 파일, 폴더 옆에 작은 표시가 붙어요</li>
-              <li>공식 “개발 도구(베타)” 팩의 Git 상태 배지는 기본 꺼짐. 저장소 설정이 위험하면 git을 실행하지 않고 ⚠로 알려요</li>
-              <li>“탐색기 배지” 스위치로 언제든 끌 수 있어요</li>
+              <li>공식 "개발 도구(베타)" 팩의 Git 상태 배지는 기본 꺼짐. 저장소 설정이 위험하면 git을 실행하지 않고 ⚠로 알려요</li>
+              <li>"탐색기 배지" 스위치로 언제든 끌 수 있어요</li>
             </ul>
           </article>
           <article class="shot-panel" data-name="서비스">
@@ -569,7 +569,7 @@ figcaption { color: var(--color-muted); font-size: var(--text-sm); margin-top: v
     <div class="container split">
       <div class="head">
         <h2>AI에 연결하기 (MCP)</h2>
-        <p class="lead">“보드 온도 확인해 줘”라고 말하세요. MCP를 지원하는 AI(Claude, Cursor, VS Code, Codex CLI, Gemini CLI 등)에게 말하면 JetDeck을 통해 기기에서 바로 실행해요.</p>
+        <p class="lead">"보드 온도 확인해 줘"라고 말하세요. MCP를 지원하는 AI(Claude, Cursor, VS Code, Codex CLI, Gemini CLI 등)에게 말하면 JetDeck을 통해 기기에서 바로 실행해요.</p>
       </div>
       <div>
         <div class="prompts">
@@ -678,7 +678,7 @@ figcaption { color: var(--color-muted); font-size: var(--text-sm); margin-top: v
           <pre>chmod +x JetDeck-*-arm64.AppImage &amp;&amp; ./JetDeck-*-arm64.AppImage</pre></div>
           <div class="os__dl"><a class="btn" data-dl="linux-arm" href="https://github.com/Dawnilove/JetDeck/releases/latest">arm64 받기</a></div></li>
       </ul>
-      <div class="callout"><b>“Windows의 PC 보호”</b> 창이 뜨면 <b>추가 정보 → 실행</b>을 누르세요. 아직 코드 서명 인증서가 없어서 나오는 안내예요.</div>
+      <div class="callout"><b>"Windows의 PC 보호"</b> 창이 뜨면 <b>추가 정보 → 실행</b>을 누르세요. 아직 코드 서명 인증서가 없어서 나오는 안내예요.</div>
       <details>
         <summary>Linux에서 안 열릴 때</summary>
         <ul class="note">
@@ -718,13 +718,13 @@ figcaption { color: var(--color-muted); font-size: var(--text-sm); margin-top: v
             <li><b>새 연결 → 시리얼</b>에서 포트와 속도(젯슨 기본 <b>115200</b>) 고르고 <b>저장 후 연결</b></li>
             <li>케이블이 빠졌다 다시 꽂히면 자동으로 다시 연결해요.</li>
           </ol>
-          <p class="note">Linux에서 “접근 권한이 없어요”가 뜨면 <code>sudo usermod -aG dialout $USER</code> 후 다시 로그인.</p>
+          <p class="note">Linux에서 "접근 권한이 없어요"가 뜨면 <code>sudo usermod -aG dialout $USER</code> 후 다시 로그인.</p>
         </details>
         <details>
           <summary>기기 화면, X11, 카메라, 언어</summary>
           <ul>
             <li><b>기기 화면 보기:</b> 기기에 VNC 서버가 켜져 있어야 해요(없으면 앱이 켜는 방법을 안내). 연결 설정의 원격 화면 종류를 VNC로 두고 작업 공간의 <b>원격 화면</b>을 누르면 앱 안에서 열려요.</li>
-            <li><b>X11 화면:</b> 연결 설정에서 “X11 화면”을 켜고 PC에서 X 서버(<code>winget install marha.VcXsrv</code>, XLaunch에서 <i>Disable access control</i>)를 실행한 뒤 터미널에서 <code>rviz2</code> 등을 실행하면 PC 창으로 떠요.</li>
+            <li><b>X11 화면:</b> 연결 설정에서 "X11 화면"을 켜고 PC에서 X 서버(<code>winget install marha.VcXsrv</code>, XLaunch에서 <i>Disable access control</i>)를 실행한 뒤 터미널에서 <code>rviz2</code> 등을 실행하면 PC 창으로 떠요.</li>
             <li><b>영상 입력:</b> 활동 버튼의 <b>카메라</b>에서 장치, 해상도, fps를 고르고 시작. 기기에 <code>v4l2-ctl</code>과 <code>gst-launch-1.0</code>이 있어야 해요.</li>
             <li><b>언어:</b> 위쪽 언어 버튼. 바꾸면 화면을 다시 불러와서 열린 연결이 닫혀요(바꾸기 전에 확인).</li>
           </ul>
@@ -756,14 +756,14 @@ figcaption { color: var(--color-muted); font-size: var(--text-sm); margin-top: v
           <div class="table"><table>
             <thead><tr><th scope="col">증상</th><th scope="col">확인할 것</th></tr></thead>
             <tbody>
-              <tr><td class="wrap">“응답이 없어요”</td><td class="wrap">기기 전원과 네트워크, 같은 공유기인지, IP가 바뀌지 않았는지</td></tr>
-              <tr><td class="wrap">“인증 실패”</td><td class="wrap">사용자 이름, 비밀번호. 키 인증이면 키 파일 경로</td></tr>
-              <tr><td class="wrap">“비밀번호 로그인을 막아 두었어요”</td><td class="wrap">그 기기는 SSH 키로만 접속돼요. ① 등록된 키가 있으면 인증 방식을 “SSH 키”로 ② 없으면 <code>ssh-keygen -t ed25519</code>로 만든 뒤 <code>id_ed25519.pub</code>를 젯슨 <code>~/.ssh/authorized_keys</code>에 추가 ③ 본인 젯슨이면 <code>/etc/ssh/sshd_config.d/</code>의 <code>PasswordAuthentication no</code>를 <code>yes</code>로 바꾸고 <code>sudo systemctl restart ssh</code></td></tr>
+              <tr><td class="wrap">"응답이 없어요"</td><td class="wrap">기기 전원과 네트워크, 같은 공유기인지, IP가 바뀌지 않았는지</td></tr>
+              <tr><td class="wrap">"인증 실패"</td><td class="wrap">사용자 이름, 비밀번호. 키 인증이면 키 파일 경로</td></tr>
+              <tr><td class="wrap">"비밀번호 로그인을 막아 두었어요"</td><td class="wrap">그 기기는 SSH 키로만 접속돼요. ① 등록된 키가 있으면 인증 방식을 "SSH 키"로 ② 없으면 <code>ssh-keygen -t ed25519</code>로 만든 뒤 <code>id_ed25519.pub</code>를 젯슨 <code>~/.ssh/authorized_keys</code>에 추가 ③ 본인 젯슨이면 <code>/etc/ssh/sshd_config.d/</code>의 <code>PasswordAuthentication no</code>를 <code>yes</code>로 바꾸고 <code>sudo systemctl restart ssh</code></td></tr>
               <tr><td class="wrap">암호 걸린 SSH 키</td><td class="wrap"><code>ssh-add</code>로 ssh-agent에 등록한 뒤 연결</td></tr>
               <tr><td class="wrap">ROS2 목록이 비어 있음</td><td class="wrap">노드가 실행 중인지, <code>~/.bashrc</code>에 ROS <code>setup.bash</code>를 source하는 줄이 있는지</td></tr>
-              <tr><td class="wrap">시리얼 “다른 프로그램이 쓰고 있어요”</td><td class="wrap">PuTTY, Arduino IDE가 같은 포트를 열고 있는지</td></tr>
+              <tr><td class="wrap">시리얼 "다른 프로그램이 쓰고 있어요"</td><td class="wrap">PuTTY, Arduino IDE가 같은 포트를 열고 있는지</td></tr>
               <tr><td class="wrap">시리얼 글자가 깨짐</td><td class="wrap">속도(baud). 젯슨 디버그 콘솔은 115200</td></tr>
-              <tr><td class="wrap">플러그인이 켜지지 않거나 이상해요</td><td class="wrap">환경 설정 → 플러그인 관리에서 “다시 허용”이 필요한지 확인하세요(팩 파일이 바뀌면 꺼져요). 문제가 계속되면 앱을 <code>--safe-mode</code>로 시작하면 내가 설치한 팩을 모두 읽지 않아요</td></tr>
+              <tr><td class="wrap">플러그인이 켜지지 않거나 이상해요</td><td class="wrap">환경 설정 → 플러그인 관리에서 "다시 허용"이 필요한지 확인하세요(팩 파일이 바뀌면 꺼져요). 문제가 계속되면 앱을 <code>--safe-mode</code>로 시작하면 내가 설치한 팩을 모두 읽지 않아요</td></tr>
               <tr><td class="wrap">시스템 모니터가 비어 있음</td><td class="wrap">Linux가 아니거나 <code>/proc</code>, <code>/sys</code>를 읽을 수 없는 기기 (젯슨이 아니어도 일반 리눅스는 표시돼요)</td></tr>
               <tr><td class="wrap">파일이 편집기로 안 열림</td><td class="wrap">5MB 초과, 바이너리, UTF-8이 아닌 파일은 열지 않아요 (원본 보호)</td></tr>
             </tbody>
@@ -795,9 +795,9 @@ figcaption { color: var(--color-muted); font-size: var(--text-sm); margin-top: v
           <tr><td>4.6 (출시)</td><td class="wrap">원격 파일 비교(diff), 편집기 탭 복원</td></tr>
           <tr><td>5.0 (출시)</td><td class="wrap">플러그인 1단계: 파일에 명령과 표시 방식(글자, 표), 버튼, 확인창을 적으면 화면에 기능이 생겨요. 팩(묶음) 단위로 배포하고, 예제 팩과 첫 공식 팩(기기 관리 등)을 함께 제공해요</td></tr>
           <tr><td>5.1 (출시)</td><td class="wrap">플러그인 2단계 앞부분: 흐르는 출력(실시간 로그), 입력 폼. 서비스 로그 따라 보기와 ROS2 토픽 실시간 보기(베타) 팩을 함께 제공해요</td></tr>
-          <tr><td>5.2 (출시)</td><td class="wrap">플러그인 2단계 중간: 시계열 그래프. 공식 “센서 그래프”(온도, 메모리, 부하 평균, GPU, 팬)를 함께 제공해요</td></tr>
-          <tr><td>5.3 (출시)</td><td class="wrap">플러그인 2단계 뒷부분: 탐색기 배지(공식 “개발 도구” 팩의 Git 상태 배지, 기본 꺼짐). <b>보안 수정</b>: 팩 항목과 탐색기가 실행하는 git 명령이 믿을 수 없는 저장소의 설정으로 기기에서 코드를 실행할 수 있던 문제. 자세히는 <a href="https://github.com/Dawnilove/JetDeck/blob/main/docs/releases/v5.3.0.md">릴리스 노트</a></td></tr>
-          <tr><td>5.4 (출시)</td><td class="wrap">ROS2 launch와 bag을 팩으로 옮겨 보기: 공식 “ROS2 실시간, launch, bag” 팩(베타, 기본 꺼짐)에 launch 실행, bag 재생과 녹화, 팩 항목의 정지 유예(<code>stopGrace</code>). 내장 ROS2 화면은 그대로. <a href="https://github.com/Dawnilove/JetDeck/blob/main/docs/releases/v5.4.0.md">릴리스 노트</a></td></tr>
+          <tr><td>5.2 (출시)</td><td class="wrap">플러그인 2단계 중간: 시계열 그래프. 공식 "센서 그래프"(온도, 메모리, 부하 평균, GPU, 팬)를 함께 제공해요</td></tr>
+          <tr><td>5.3 (출시)</td><td class="wrap">플러그인 2단계 뒷부분: 탐색기 배지(공식 "개발 도구" 팩의 Git 상태 배지, 기본 꺼짐). <b>보안 수정</b>: 팩 항목과 탐색기가 실행하는 git 명령이 믿을 수 없는 저장소의 설정으로 기기에서 코드를 실행할 수 있던 문제. 자세히는 <a href="https://github.com/Dawnilove/JetDeck/blob/main/docs/releases/v5.3.0.md">릴리스 노트</a></td></tr>
+          <tr><td>5.4 (출시)</td><td class="wrap">ROS2 launch와 bag을 팩으로 옮겨 보기: 공식 "ROS2 실시간, launch, bag" 팩(베타, 기본 꺼짐)에 launch 실행, bag 재생과 녹화, 팩 항목의 정지 유예(<code>stopGrace</code>). 내장 ROS2 화면은 그대로. <a href="https://github.com/Dawnilove/JetDeck/blob/main/docs/releases/v5.4.0.md">릴리스 노트</a></td></tr>
           <tr><td>5.5 (출시)</td><td class="wrap">플러그인 모음 1단계: 앱 안 <b>모음</b> 탭에서 서명된 목록의 팩을 확인하고 설치(관리자가 올린 팩만). 첫 공개 팩 3개. <a href="https://dawnilove.github.io/JetDeck/packs/">목록 페이지</a>, <a href="https://github.com/Dawnilove/JetDeck/blob/main/docs/releases/v5.5.0.md">릴리스 노트</a></td></tr>
           <tr><td>5.6 (출시)</td><td class="wrap">플러그인 모음 2단계: 철회된 팩 자동 끄기(하루 1번 확인), 업데이트 표시, 신고 버튼, 팩 제출 절차(PR 양식, 자동 검사, 관리자 심사). <a href="https://github.com/Dawnilove/JetDeck/blob/main/docs/releases/v5.6.0.md">릴리스 노트</a></td></tr>
           <tr><td>6.0 (출시)</td><td class="wrap">플러그인 3단계: 팩이 앱 기능 권한(파일 받기, 올리기, 터널)을 선언해 쓰는 연결과 전송 팩. 공식 베타 팩 2개(기본 꺼짐). <a href="https://github.com/Dawnilove/JetDeck/blob/main/docs/releases/v6.0.0.md">릴리스 노트</a></td></tr>
