@@ -1,26 +1,131 @@
+/* DotoriLab · JetDeck Design Tokens (v6.1.3)
+ * 임베디드 계측 워크벤치: 기술 도면 용지(라이트) + 계측 콘솔(다크) 이중 모드 */
 :root {
-  --space-3xs: 2px; --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px; --space-3xl: 96px; --space-4xl: 144px;
-  --text-xs: 0.8125rem; --text-sm: 0.875rem; --text-md: 1rem; --text-lg: 1.25rem; --text-xl: 1.5625rem; --text-2xl: 1.953rem; --text-3xl: 2.441rem;
-  --text-display-s: clamp(2.25rem, 4vw + 0.5rem, 3.75rem); --text-display: clamp(2.75rem, 5vw + 1rem, 5.25rem);
-  --text-section: clamp(2rem, 2.5vw + 1rem, 3.5rem); --text-title: clamp(1.25rem, 0.75vw + 0.875rem, 1.625rem); --text-lead: clamp(1.125rem, 0.35vw + 1rem, 1.375rem);
-  --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --ease-in: cubic-bezier(0.7, 0, 0.84, 0); --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
-  --dur-micro: 120ms; --dur-short: 220ms; --dur-long: 420ms;
-  --color-error: oklch(52% 0.19 27); --color-success: oklch(50% 0.12 150);
-  --container: 1200px; --gutter: 64px; --gap-columns: 32px; --section-gap-s: 120px; --section-gap: 144px; --section-gap-l: 176px;
-  --z-base: 1; --z-raised: 10; --z-dropdown: 100; --z-sticky: 200; --z-sticky-nav: 300; --z-modal: 400; --z-toast: 500; --z-tooltip: 600;
-  --color-paper: #1b1f29; --color-paper-2: #222733; --color-paper-3: #2a303c;
-  --color-ink: #eef1f5; --color-ink-2: #c9d0db; --color-muted: #a3adbe;
-  --color-rule: #3a4252;
-  --color-accent: #a3e06b; --color-accent-ink: #15200b; --color-focus: #c6f59a;
-  --font-display: "Nanum Gothic Coding", ui-monospace, monospace; --font-body: "Pretendard Variable", "Pretendard", "Malgun Gothic", system-ui, sans-serif; --font-outlier: "Nanum Gothic Coding", ui-monospace, monospace;
-  --radius-card: 4px; --radius-pill: 999px; --rule-hair: 1px; --shadow-card: none;
-  --tracking-display: -0.02em;
+  color-scheme: light dark;
+
+  /* Surfaces & Ink (Light — Technical Paper) */
+  --color-paper: #f6f8f4;
+  --color-paper-2: #edf1ea;
+  --color-paper-3: #ffffff;
+  --color-ink: #151d24;
+  --color-ink-2: #34424d;
+  --color-muted: #52625e;
+  --color-rule: #cbd5ce;
+  --color-rule-strong: #9fb0a6;
+
+  /* Signal & Accent */
+  --color-accent: #35690e;
+  --color-accent-hover: #29520a;
+  --color-accent-soft: #e4f0d8;
+  --color-accent-ink: #ffffff;
+  --color-focus: #1f6a96;
+  --color-signal: #a3e06b;
+  --color-warn: #9a4b09;
+
+  /* Embedded Bench Console Surface (항상 계측기 콘솔 톤 유지) */
+  --bench-bg: #151a23;
+  --bench-surface: #1c222e;
+  --bench-pane: #232b39;
+  --bench-rule: #344052;
+  --bench-ink: #eef2f6;
+  --bench-ink-2: #c5cedb;
+  --bench-muted: #93a1b5;
+  --bench-signal: #a3e06b;
+
+  /* Typography */
+  --font-body: "Pretendard Variable", "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  --font-display: "Pretendard Variable", "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  --font-mono: "Nanum Gothic Coding", "Cascadia Mono", Consolas, "SFMono-Regular", ui-monospace, monospace;
+  --font-outlier: var(--font-mono);
+
+  --text-xs: 0.8125rem;
+  --text-sm: 0.875rem;
+  --text-md: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.375rem;
+  --text-2xl: 1.75rem;
+  --text-lead: clamp(1.02rem, 0.4vw + 0.96rem, 1.2rem);
+  --text-title: clamp(1.15rem, 0.55vw + 1rem, 1.4rem);
+  --text-section: clamp(1.7rem, 2.2vw + 1rem, 2.5rem);
+  --text-display: clamp(2.1rem, 2.8vw + 1.1rem, 3.25rem);
+  --tracking-display: -0.03em;
+
+  /* Spacing Scale */
+  --space-3xs: 2px;
+  --space-2xs: 4px;
+  --space-xs: 8px;
+  --space-sm: 12px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 36px;
+  --space-2xl: 56px;
+  --space-3xl: 80px;
+
+  /* Layout */
+  --container: 1220px;
+  --gutter: clamp(1.125rem, 4vw, 3.5rem);
+  --gap-columns: clamp(1.5rem, 3vw, 2.75rem);
+  --section-gap-s: clamp(3.5rem, 6vw, 5.5rem);
+  --section-gap: clamp(4.25rem, 7vw, 6.75rem);
+
+  /* Geometry, Motion & Layers */
+  --rule-hair: 1px;
+  --radius-card: 6px;
+  --radius-lg: 10px;
+  --radius-pill: 999px;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-micro: 140ms;
+  --dur-short: 220ms;
+  --dur-long: 420ms;
+  --z-base: 1;
+  --z-sticky-nav: 300;
 }
-@media (prefers-color-scheme: light) {
-  :root {
-    --color-paper: #f6f7f2; --color-paper-2: #eceee4; --color-paper-3: #ffffff;
-    --color-ink: #1b1f29; --color-ink-2: #343c4b; --color-muted: #556070;
-    --color-rule: #d3d8c8;
-    --color-accent: #3d6e0b; --color-accent-ink: #ffffff; --color-focus: #2c5200;
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --color-paper: #131820;
+    --color-paper-2: #19202a;
+    --color-paper-3: #212a36;
+    --color-ink: #eef2f6;
+    --color-ink-2: #c7d0dc;
+    --color-muted: #9aa8b8;
+    --color-rule: #303b48;
+    --color-rule-strong: #4a596b;
+    --color-accent: #a3e06b;
+    --color-accent-hover: #bef08c;
+    --color-accent-soft: rgba(163, 224, 107, 0.12);
+    --color-accent-ink: #111b08;
+    --color-focus: #8cd0ff;
+    --color-warn: #f0b266;
+    --bench-bg: #0f141c;
+    --bench-surface: #171e28;
+    --bench-pane: #1f2735;
+    --bench-rule: #313d4f;
   }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --color-paper: #131820;
+  --color-paper-2: #19202a;
+  --color-paper-3: #212a36;
+  --color-ink: #eef2f6;
+  --color-ink-2: #c7d0dc;
+  --color-muted: #9aa8b8;
+  --color-rule: #303b48;
+  --color-rule-strong: #4a596b;
+  --color-accent: #a3e06b;
+  --color-accent-hover: #bef08c;
+  --color-accent-soft: rgba(163, 224, 107, 0.12);
+  --color-accent-ink: #111b08;
+  --color-focus: #8cd0ff;
+  --color-warn: #f0b266;
+  --bench-bg: #0f141c;
+  --bench-surface: #171e28;
+  --bench-pane: #1f2735;
+  --bench-rule: #313d4f;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
 }

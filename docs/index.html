@@ -3,348 +3,1063 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>JetDeck: Jetson에 특화된 SSH 작업 공간</title>
-<meta name="description" content="터미널, 원격 편집, 시스템 모니터, ROS2, 파일 전송, 시리얼이 한 창에. Jetson에 특화됐지만 SSH가 되는 리눅스 기기는 모두 연결돼요. 기기에는 SSH 서버 말고 아무것도 설치하지 않아요.">
+<title>JetDeck — DotoriLab 임베디드 계측 워크벤치</title>
+<meta name="description" content="터미널, 원격 편집, 시스템 모니터, ROS2, 파일 전송, 시리얼 콘솔을 한 창에. NVIDIA Jetson에 특화된 모든 리눅스 기기용 SSH 작업 공간. 기기에는 SSH 서버 외에 아무것도 설치하지 않습니다.">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://dawnilove.github.io/JetDeck/">
-<meta property="og:title" content="JetDeck: Jetson에 특화된 SSH 작업 공간">
-<meta property="og:description" content="젯슨 하나 다루는데 창 다섯 개 띄우지 마세요.">
-<meta property="og:image" content="https://dawnilove.github.io/JetDeck/banner.png">
+<meta property="og:url" content="https://dotorilab.github.io/JetDeck/">
+<meta property="og:title" content="JetDeck — DotoriLab 임베디드 계측 워크벤치">
+<meta property="og:description" content="젯슨 하나 다루는데 창 다섯 개 띄우지 마세요. 터미널부터 시리얼까지 한 창에서.">
+<meta property="og:image" content="https://dotorilab.github.io/JetDeck/banner.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="icon.png">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Gothic+Coding:wght@400;700&display=swap">
-<script>document.documentElement.classList.add("js");</script>
+<link rel="stylesheet" href="./tokens.css">
+<link rel="stylesheet" href="./base.css">
+<script>
+document.documentElement.classList.add("js");
+try {
+  var savedTheme = localStorage.getItem("jetdeck-site-theme");
+  if (savedTheme === "light" || savedTheme === "dark") {
+    document.documentElement.setAttribute("data-theme", savedTheme);
+  }
+} catch (e) {}
+</script>
 <style>
-/* Hallmark · shape: Workbench · genre: modern-minimal · theme: brand · redesign: full
- * paper: oklch(23.6% 0.02 266) · accent: oklch(84.6% 0.15 131) · display: Nanum Gothic Coding 700 · body: Pretendard · hero: Stage · nav: edge-aligned · footer: mast · signature: five scattered tool windows that snap into one JetDeck workspace when pressed
- * axes: dark/mono/chromatic-lime · posture: committed · contrast: pass · fold: pass · modes: dark+light · v2.0.0 */
-/* Hallmark · pre-emit critique: P4 H4 E4 S5 R4 V4 · weakest: R, the page keeps every feature line the owner wrote; set them as ruled rows and a screen switcher so the five-window deck argues first */
-/* Hallmark · waive 72 · div.pane clips its body with overflow hidden · the five deck panes are crops of a launch file, a shell and a boot log, clipped on purpose like a real pane */
-/* Hallmark · waive 77 · two thin sections, tech and final · the tech notes and the closing download line are the owner's own short sections, kept as written */
-/* Hallmark · waive 26b · not a form control, no aria-disabled anywhere · no button on this JetDeck page is ever disabled */
-/* Hallmark · waive 59 · the gap is measured from closed details bodies · the JetDeck help and usage tables sit closed inside details and take no room on screen, the real gap is 120px */
-/* Hallmark · waive 79 · the space is the hero padding plus the next section's top padding · below the JetDeck deck sits the shared 120px section gap, no empty fold */
-/* Hallmark · dismissed 59 · fifteen sections because a redesign keeps every section the owner wrote: install, help, roadmap, versions */
-/* Hallmark · answered F20 · the daily-basics group holds nine features from the owner's list; the ninth sits alone */
-/* Hallmark · reworded card titles (h3) to terms (dt) in ruled lists, and spaced middle-dot joins to commas · 63 and 30a named the old cards; feature text kept */
-/* Hallmark · reworded the dash to colons or full stops in the title, usage lists and roadmap · 19 names the dash */
-@import url("./tokens.css");
-@import url("./base.css");
-
-body { word-break: keep-all; }
-code, pre, kbd { font-family: var(--font-outlier); font-size: 0.92em; }
-code, kbd { background: var(--color-paper-2); border: var(--rule-hair) solid var(--color-rule); padding: 0 var(--space-2xs); border-radius: var(--radius-card); }
-pre { background: var(--color-paper-2); border: var(--rule-hair) solid var(--color-rule); border-radius: var(--radius-card); padding: var(--space-sm); white-space: pre-wrap; overflow-wrap: anywhere; margin: var(--space-sm) 0; }
-a { text-underline-offset: 0.2em; }
+/* 공통 인라인 요소 */
+code, pre, kbd, .mono { font-family: var(--font-mono); font-size: 0.9em; }
+code, kbd {
+  background: var(--color-paper-2);
+  border: var(--rule-hair) solid var(--color-rule);
+  padding: 1px 6px;
+  border-radius: 4px;
+}
+pre {
+  background: var(--color-paper-2);
+  border: var(--rule-hair) solid var(--color-rule);
+  border-radius: var(--radius-card);
+  padding: var(--space-sm) var(--space-md);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  margin: var(--space-sm) 0 0;
+}
 a:hover { color: var(--color-accent); }
-b { color: var(--color-ink); }
-ul, ol { padding-left: 1.2em; }
+b, strong { color: var(--color-ink); }
+ul, ol { padding-left: 1.25em; margin: 0; }
 li + li { margin-top: var(--space-2xs); }
 
 /* 버튼 */
-.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: var(--space-sm) var(--space-lg); border: var(--rule-hair) solid var(--color-rule); border-radius: var(--radius-card); font-weight: 700; text-decoration: none; color: var(--color-ink); background: var(--color-paper-2); white-space: nowrap; cursor: pointer; transition: background-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out); }
-.btn:hover { background: var(--color-paper-3); color: var(--color-ink); }
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs);
+  min-height: 44px;
+  padding: var(--space-xs) var(--space-lg);
+  border: var(--rule-hair) solid var(--color-rule-strong);
+  border-radius: var(--radius-card);
+  font-weight: 700;
+  font-size: var(--text-sm);
+  text-decoration: none;
+  color: var(--color-ink);
+  background: var(--color-paper-3);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+}
+.btn:hover { background: var(--color-paper-2); border-color: var(--color-ink-2); color: var(--color-ink); }
 .btn:active { transform: translateY(1px); }
-.btn--primary { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-accent-ink); }
-.btn--primary:hover { background: var(--color-focus); color: var(--color-accent-ink); }
+.btn--primary {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: var(--color-accent-ink);
+}
+.btn--primary:hover {
+  background: var(--color-accent-hover);
+  border-color: var(--color-accent-hover);
+  color: var(--color-accent-ink);
+}
+.btn--icon {
+  min-height: 36px;
+  min-width: 36px;
+  padding: 0 var(--space-xs);
+  background: transparent;
+  border-color: var(--color-rule);
+  color: var(--color-muted);
+}
+.btn--icon:hover { color: var(--color-ink); background: var(--color-paper-2); }
 
-/* 상단 줄 */
-.nav { position: sticky; top: 0; z-index: var(--z-sticky-nav); background: var(--color-paper); border-bottom: var(--rule-hair) solid var(--color-rule); }
-.nav .container { display: flex; align-items: center; gap: var(--space-lg); min-height: 64px; }
-.brand { display: flex; align-items: center; gap: var(--space-xs); font-family: var(--font-display); font-weight: 700; font-size: var(--text-lg); text-decoration: none; flex: none; }
-.brand img { width: 28px; height: 28px; }
-.nav__links { display: flex; gap: var(--space-lg); margin-left: auto; font-size: var(--text-sm); overflow-x: auto; white-space: nowrap; scrollbar-width: none; min-width: 0; }
-.nav__links a { text-decoration: none; color: var(--color-muted); padding-block: var(--space-xs); }
+/* 상단 브랜드 헤더 */
+.nav {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-sticky-nav);
+  background: color-mix(in oklab, var(--color-paper) 92%, transparent);
+  backdrop-filter: blur(8px);
+  border-bottom: var(--rule-hair) solid var(--color-rule);
+}
+.nav .container {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  min-height: 62px;
+}
+.brand-group {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  flex: none;
+  min-width: 0;
+}
+.brand-org {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--color-muted);
+  text-decoration: none;
+}
+.brand-org:hover { color: var(--color-ink); }
+.brand-sep {
+  color: var(--color-rule-strong);
+  font-family: var(--font-mono);
+  user-select: none;
+}
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  font-weight: 700;
+  font-size: var(--text-md);
+  text-decoration: none;
+  color: var(--color-ink);
+}
+.brand img { width: 24px; height: 24px; border-radius: 5px; }
+.ver-pill {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 2px 7px;
+  border: var(--rule-hair) solid var(--color-rule-strong);
+  border-radius: var(--radius-pill);
+  color: var(--color-accent);
+  background: var(--color-accent-soft);
+  text-decoration: none;
+}
+.nav__links {
+  display: flex;
+  align-items: center;
+  gap: var(--space-lg);
+  margin-left: auto;
+  font-size: var(--text-sm);
+  overflow-x: auto;
+  white-space: nowrap;
+  scrollbar-width: none;
+  min-width: 0;
+}
+.nav__links::-webkit-scrollbar { display: none; }
+.nav__links a {
+  text-decoration: none;
+  color: var(--color-muted);
+  padding-block: var(--space-xs);
+}
 .nav__links a:hover { color: var(--color-ink); text-decoration: underline; }
-.nav .btn { min-height: 40px; padding: var(--space-2xs) var(--space-md); flex: none; }
-@media (max-width: 64rem) { .nav .container { flex-wrap: wrap; row-gap: var(--space-xs); padding-top: var(--space-sm); } .nav .btn { margin-left: auto; } .nav__links { order: 3; width: 100%; margin-left: 0; padding-bottom: var(--space-sm); } }
+.nav__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  flex: none;
+}
+.nav .btn--primary { min-height: 36px; padding: 0 var(--space-md); }
+@media (max-width: 68rem) {
+  .nav .container { flex-wrap: wrap; row-gap: 4px; padding-block: var(--space-xs); }
+  .nav__actions { margin-left: auto; }
+  .nav__links {
+    order: 3;
+    width: 100%;
+    margin-left: 0;
+    gap: var(--space-md);
+    border-top: var(--rule-hair) solid var(--color-rule);
+    padding-top: 6px;
+  }
+}
 
-/* 첫 화면 */
-.hero { padding-block: var(--space-3xl); display: grid; align-items: center; }
-.hero__grid { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); gap: var(--space-2xl); align-items: center; }
-.hero__text { display: grid; gap: var(--space-lg); justify-items: start; }
-.hero h1 { font-size: clamp(2rem, 2vw + 1rem, 3rem); line-height: 1.15; max-width: none; }
+/* 첫 화면: 임베디드 계측 워크벤치 스테이지 */
+.hero {
+  padding-block: clamp(2.5rem, 5vw, 4.75rem) clamp(2.5rem, 5vw, 4rem);
+}
+.hero__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 5.4fr) minmax(0, 6.6fr);
+  gap: clamp(2rem, 4vw, 3.75rem);
+  align-items: center;
+}
+.hero__text {
+  display: grid;
+  gap: var(--space-md);
+  justify-items: start;
+}
+.kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--color-muted);
+  letter-spacing: 0.02em;
+}
+.kicker__led {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--color-accent);
+  flex: none;
+}
+.hero h1 {
+  max-width: 16ch;
+  line-height: 1.12;
+}
 .hero .lead { color: var(--color-ink-2); }
-.hero__actions { display: flex; flex-wrap: wrap; gap: var(--space-sm); align-items: center; }
-.hero__more { font-size: var(--text-sm); color: var(--color-muted); }
+.hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  align-items: center;
+  margin-top: var(--space-xs);
+}
+.hero__meta {
+  display: grid;
+  gap: 6px;
+  padding-top: var(--space-sm);
+  border-top: var(--rule-hair) solid var(--color-rule);
+  width: 100%;
+  font-size: var(--text-sm);
+  color: var(--color-muted);
+}
+.hero__more {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px var(--space-sm);
+  align-items: baseline;
+}
 .hero__more a { color: var(--color-ink-2); }
-.ver { font-size: var(--text-sm); color: var(--color-muted); }
+.hero__ver {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--color-muted);
+}
 
-/* 창 다섯 개 → 작업 공간 한 개 */
-.deck-wrap { display: grid; gap: var(--space-md); justify-items: start; }
-.deck { position: relative; width: 100%; display: grid; gap: var(--space-xs); padding: var(--space-sm); aspect-ratio: 5 / 4; cursor: pointer;
-  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1fr);
+/* 창 다섯 개 -> 작업 공간 한 개 (계측 콘솔 베젤) */
+.deck-wrap {
+  display: grid;
+  gap: var(--space-sm);
+}
+.deck-frame {
+  border: var(--rule-hair) solid var(--color-rule-strong);
+  border-radius: var(--radius-lg);
+  background: var(--bench-bg);
+  padding: var(--space-sm);
+  overflow: hidden;
+}
+.deck-frame__meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  padding-bottom: var(--space-xs);
+  margin-bottom: var(--space-xs);
+  border-bottom: var(--rule-hair) solid var(--bench-rule);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--bench-muted);
+}
+.deck-frame__state {
+  color: var(--bench-signal);
+  font-weight: 700;
+}
+.deck {
+  position: relative;
+  width: 100%;
+  display: grid;
+  gap: var(--space-xs);
+  padding: var(--space-xs);
+  aspect-ratio: 5 / 4;
+  cursor: pointer;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, 1fr);
   grid-template-rows: auto repeat(4, minmax(0, 1fr));
-  grid-template-areas: "bar bar bar" "ed ed mon" "ed ed mon" "ed ed ros" "term term ser"; }
-.deck::before { content: ""; position: absolute; inset: 0; border: var(--rule-hair) solid var(--color-rule); border-radius: 10px; background: var(--color-paper-2); opacity: 0; transition: opacity var(--dur-long) var(--ease-out); }
+  grid-template-areas:
+    "bar bar bar"
+    "ed ed mon"
+    "ed ed mon"
+    "ed ed ros"
+    "term term ser";
+}
+.deck::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: var(--rule-hair) solid var(--bench-rule);
+  border-radius: 7px;
+  background: var(--bench-surface);
+  opacity: 0;
+  transition: opacity var(--dur-long) var(--ease-out);
+}
 .deck[data-state="merged"]::before { opacity: 1; }
-.deck__bar { grid-area: bar; position: relative; display: flex; align-items: center; gap: var(--space-xs); font-size: var(--text-sm); transition: opacity var(--dur-long) var(--ease-out), transform var(--dur-long) var(--ease-out); }
-.deck__bar img { width: 20px; height: 20px; }
-.deck__bar b { font-family: var(--font-display); }
-.deck__host { margin-left: auto; color: var(--color-accent); font-family: var(--font-outlier); }
+.deck__bar {
+  grid-area: bar;
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  font-size: 12px;
+  color: var(--bench-ink);
+  transition: opacity var(--dur-long) var(--ease-out), transform var(--dur-long) var(--ease-out);
+}
+.deck__bar img { width: 18px; height: 18px; border-radius: 4px; }
+.deck__bar b { font-family: var(--font-mono); color: var(--bench-ink); }
+.deck__host {
+  margin-left: auto;
+  color: var(--bench-signal);
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
 .js .deck[data-state="scattered"] .deck__bar { opacity: 0; transform: translateY(-6px); }
-.pane { position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow: hidden; background: var(--color-paper-3); border: var(--rule-hair) solid var(--color-rule); border-radius: 6px; font-family: var(--font-outlier); font-size: 12px; line-height: 1.5; color: var(--color-ink-2);
-  transition: transform var(--dur-long) var(--ease-out); transition-delay: calc(var(--i) * 40ms); }
-.pane__head { display: flex; justify-content: space-between; gap: var(--space-xs); padding: var(--space-2xs) var(--space-xs); border-bottom: var(--rule-hair) solid var(--color-rule); color: var(--color-muted); font-family: var(--font-body); font-size: 12px; }
-.pane__head .now { display: none; color: var(--color-ink); font-weight: 700; }
-.pane__head .was { color: var(--color-ink); }
+.pane {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--bench-pane);
+  border: var(--rule-hair) solid var(--bench-rule);
+  border-radius: 6px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--bench-ink-2);
+  transition: transform var(--dur-long) var(--ease-out), border-color var(--dur-short) var(--ease-out);
+  transition-delay: calc(var(--i) * 36ms);
+}
+.deck[data-state="merged"] .pane { border-color: color-mix(in oklab, var(--bench-signal) 30%, var(--bench-rule)); }
+.pane__head {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-xs);
+  padding: 4px 8px;
+  border-bottom: var(--rule-hair) solid var(--bench-rule);
+  color: var(--bench-muted);
+  font-family: var(--font-body);
+  font-size: 11px;
+}
+.pane__head .now { display: none; color: var(--bench-ink); font-weight: 700; }
+.pane__head .was { color: var(--bench-ink); font-weight: 600; }
 .deck[data-state="merged"] .pane__head .now { display: inline; }
 .deck[data-state="merged"] .pane__head .was { display: none; }
-.pane__body { padding: var(--space-xs); white-space: pre; overflow: hidden; }
-.pane__body--meters { white-space: normal; display: grid; gap: var(--space-2xs); }
+.pane__body { padding: 7px 8px; white-space: pre; overflow: hidden; }
+.pane__body--meters { white-space: normal; display: grid; gap: 5px; }
 .pane--ed { grid-area: ed; --i: 0; z-index: 2; }
 .pane--term { grid-area: term; --i: 1; z-index: 5; }
 .pane--mon { grid-area: mon; --i: 2; z-index: 3; }
 .pane--ros { grid-area: ros; --i: 3; z-index: 4; }
 .pane--ser { grid-area: ser; --i: 4; z-index: 6; }
-.deck[data-state="scattered"] .pane--ed { transform: translate(12%, 6%) rotate(-3deg); }
-.deck[data-state="scattered"] .pane--term { transform: translate(-4%, -46%) rotate(2deg); }
-.deck[data-state="scattered"] .pane--mon { transform: translate(-58%, 34%) rotate(4deg); }
-.deck[data-state="scattered"] .pane--ros { transform: translate(-30%, -18%) rotate(-5deg); }
-.deck[data-state="scattered"] .pane--ser { transform: translate(-70%, -62%) rotate(3deg); }
-.c-accent { color: var(--color-accent); }
-.c-muted { color: var(--color-muted); }
-.meter { display: grid; grid-template-columns: 4.5em minmax(0, 1fr) 3.5em; gap: var(--space-2xs); align-items: center; white-space: normal; }
-.meter i { display: block; height: 6px; background: var(--color-paper-2); border-radius: 3px; overflow: hidden; }
-.meter i::after { content: ""; display: block; height: 100%; width: 100%; background: var(--color-accent); transform-origin: left; transform: scaleX(var(--v)); }
-.deck-note { font-size: var(--text-sm); color: var(--color-muted); min-height: 1.5em; }
-@media (max-width: 60rem) {
-  .hero { min-height: 0; }
-  .hero__grid { grid-template-columns: minmax(0, 1fr); }
+.deck[data-state="scattered"] .pane--ed { transform: translate(7%, 5%) rotate(-2.5deg); }
+.deck[data-state="scattered"] .pane--term { transform: translate(-2%, -28%) rotate(1.8deg); }
+.deck[data-state="scattered"] .pane--mon { transform: translate(-30%, 20%) rotate(3deg); }
+.deck[data-state="scattered"] .pane--ros { transform: translate(-18%, -12%) rotate(-3.5deg); }
+.deck[data-state="scattered"] .pane--ser { transform: translate(-36%, -36%) rotate(2.5deg); }
+.c-signal { color: var(--bench-signal); }
+.c-dim { color: var(--bench-muted); }
+.meter {
+  display: grid;
+  grid-template-columns: 3.8em minmax(0, 1fr) 3.1em;
+  gap: 6px;
+  align-items: center;
+  font-variant-numeric: tabular-nums;
 }
-@media (max-width: 40rem) {
-  .deck { aspect-ratio: auto; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto; grid-auto-rows: minmax(84px, auto);
-    grid-template-areas: "bar bar" "ed ed" "term term" "mon ros" "ser ser"; }
-  .pane, .pane__head { font-size: 11px; }
-  .deck[data-state="scattered"] .pane--ed { transform: translate(4%, 30%) rotate(-3deg); }
-  .deck[data-state="scattered"] .pane--term { transform: translate(-3%, 10%) rotate(2deg); }
-  .deck[data-state="scattered"] .pane--mon { transform: translate(18%, -60%) rotate(4deg); }
-  .deck[data-state="scattered"] .pane--ros { transform: translate(-16%, -40%) rotate(-5deg); }
-  .deck[data-state="scattered"] .pane--ser { transform: translate(2%, -110%) rotate(3deg); }
+.meter i {
+  display: block;
+  height: 5px;
+  background: var(--bench-bg);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.meter i::after {
+  content: "";
+  display: block;
+  height: 100%;
+  width: 100%;
+  background: var(--bench-signal);
+  transform-origin: left;
+  transform: scaleX(var(--v));
+}
+.deck-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+.deck-note {
+  font-size: var(--text-sm);
+  color: var(--color-muted);
 }
 
-/* 구역 공통 */
-.section { padding-block: var(--section-gap-s); border-top: var(--rule-hair) solid var(--color-rule); }
+/* 계측 사양 스트립 */
+.spec-strip {
+  border-top: var(--rule-hair) solid var(--color-rule);
+  border-bottom: var(--rule-hair) solid var(--color-rule);
+  background: var(--color-paper-2);
+}
+.spec-strip__list {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+}
+.spec-strip__item {
+  padding: var(--space-md) var(--space-lg) var(--space-md) 0;
+  border-right: var(--rule-hair) solid var(--color-rule);
+}
+.spec-strip__item:not(:first-child) { padding-left: var(--space-lg); }
+.spec-strip__item:last-child { border-right: 0; padding-right: 0; }
+.spec-strip__item dt {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: var(--text-xl);
+  color: var(--color-ink);
+  font-variant-numeric: tabular-nums;
+}
+.spec-strip__item dd {
+  margin: 4px 0 0;
+  font-size: var(--text-sm);
+  color: var(--color-muted);
+}
+
+/* 구역 공통 (에디토리얼 도감 리듬) */
+.section {
+  padding-block: var(--section-gap-s);
+  border-top: var(--rule-hair) solid var(--color-rule);
+}
+.section--first { border-top: 0; }
 .section--band { background: var(--color-paper-2); }
-.head { display: grid; gap: var(--space-md); margin-bottom: var(--space-2xl); }
-.head .lead { color: var(--color-muted); }
+.sec-index {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  color: var(--color-accent);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.head {
+  display: grid;
+  gap: var(--space-sm);
+  margin-bottom: var(--space-xl);
+}
+.head .lead { color: var(--color-ink-2); }
 .note { color: var(--color-muted); font-size: var(--text-sm); }
-.split { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: var(--space-2xl); align-items: start; }
-.rows { list-style: none; padding: 0; margin: 0; border-top: var(--rule-hair) solid var(--color-rule); }
-.rows > li { margin: 0; padding-block: var(--space-md); border-bottom: var(--rule-hair) solid var(--color-rule); display: grid; grid-template-columns: minmax(0, 14em) minmax(0, 1fr); gap: var(--space-lg); }
-.rows > li > b, .rows dt { font-weight: 700; }
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 4.2fr) minmax(0, 7.8fr);
+  gap: var(--gap-columns);
+  align-items: start;
+}
+.rows {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  border-top: var(--rule-hair) solid var(--color-rule);
+}
+.rows > li {
+  margin: 0;
+  padding-block: var(--space-md);
+  border-bottom: var(--rule-hair) solid var(--color-rule);
+  display: grid;
+  grid-template-columns: minmax(0, 12.5em) minmax(0, 1fr);
+  gap: var(--space-md);
+}
+.rows > li > b { font-weight: 700; color: var(--color-ink); }
 .rows p { color: var(--color-ink-2); }
-.shot { border: var(--rule-hair) solid var(--color-rule); border-radius: 8px; }
-.callout { border: var(--rule-hair) solid var(--color-rule); border-radius: var(--radius-card); padding: var(--space-md) var(--space-lg); margin: var(--space-lg) 0; background: var(--color-paper-2); }
-details { border-bottom: var(--rule-hair) solid var(--color-rule); padding-block: var(--space-md); }
+.figure-frame {
+  margin: var(--space-xl) 0 0;
+  border: var(--rule-hair) solid var(--color-rule);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  background: var(--color-paper-3);
+}
+.figure-frame__cap {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-xs) var(--space-md);
+  padding: var(--space-xs) var(--space-md);
+  border-top: var(--rule-hair) solid var(--color-rule);
+  background: var(--color-paper-2);
+  font-size: var(--text-xs);
+  color: var(--color-muted);
+}
+.shot {
+  border: var(--rule-hair) solid var(--color-rule);
+  border-radius: var(--radius-card);
+}
+.callout {
+  border: var(--rule-hair) solid var(--color-rule);
+  border-left: 3px solid var(--color-accent);
+  border-radius: var(--radius-card);
+  padding: var(--space-md) var(--space-lg);
+  margin: var(--space-lg) 0 0;
+  background: var(--color-paper-3);
+  color: var(--color-ink-2);
+  font-size: var(--text-sm);
+}
+.section--band .callout { background: var(--color-paper); }
+details {
+  border-bottom: var(--rule-hair) solid var(--color-rule);
+  padding-block: var(--space-md);
+}
 details:first-of-type { border-top: var(--rule-hair) solid var(--color-rule); }
 details > :not(summary) { margin-top: var(--space-md); }
-summary { cursor: pointer; font-weight: 700; padding-block: var(--space-2xs); }
-.table { overflow-x: auto; }
-table { width: 100%; border-collapse: collapse; font-size: var(--text-sm); }
-th, td { text-align: left; vertical-align: top; padding: var(--space-sm) var(--space-sm) var(--space-sm) 0; border-bottom: var(--rule-hair) solid var(--color-rule); }
-th { color: var(--color-muted); font-weight: 400; }
-td:first-child { white-space: nowrap; }
-td.wrap { white-space: normal; }
-@media (max-width: 60rem) {
-  .split { grid-template-columns: minmax(0, 1fr); gap: var(--space-xl); }
-  .rows > li { grid-template-columns: minmax(0, 1fr); gap: var(--space-2xs); }
+summary {
+  cursor: pointer;
+  font-weight: 700;
+  padding-block: 2px;
+  color: var(--color-ink);
 }
+.table { overflow-x: auto; }
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+}
+th, td {
+  text-align: left;
+  vertical-align: top;
+  padding: var(--space-sm) var(--space-md) var(--space-sm) 0;
+  border-bottom: var(--rule-hair) solid var(--color-rule);
+}
+th {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--color-muted);
+  font-weight: 700;
+}
+td:first-child { white-space: nowrap; font-weight: 600; color: var(--color-ink); }
+td.wrap { white-space: normal; font-weight: 400; color: var(--color-ink-2); }
 
-/* 왜 */
-.facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--gap-columns); margin: var(--space-2xl) 0 0; padding: 0; font-size: var(--text-sm); }
-.facts div { border-top: 2px solid var(--color-accent); padding-top: var(--space-sm); }
-.facts dt { font-family: var(--font-display); font-weight: 700; font-size: var(--text-xl); }
-.facts dd { margin: 0; color: var(--color-muted); }
-@media (max-width: 40rem) { .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-
-/* 비교 */
+/* 비교 표 */
 .vs td:nth-child(2) { color: var(--color-muted); }
-.vs td:nth-child(3) { font-weight: 700; }
-.vs td { font-size: var(--text-md); }
+.vs td:nth-child(3) { color: var(--color-ink); font-weight: 600; }
+.vs td { font-size: var(--text-sm); }
 
-/* 화면 고르기 */
-.shots { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 9fr); gap: var(--space-2xl); align-items: start; }
-.shots__tabs { display: grid; gap: 0; border-top: var(--rule-hair) solid var(--color-rule); }
-.shots__tabs button { text-align: left; background: none; border: 0; border-bottom: var(--rule-hair) solid var(--color-rule); color: var(--color-muted); padding: var(--space-xs) 0; cursor: pointer; min-height: 40px; transition: color var(--dur-micro) var(--ease-out); }
+/* 화면 도감 (17개 화면) */
+.shots {
+  display: grid;
+  grid-template-columns: minmax(0, 260px) minmax(0, 1fr);
+  gap: var(--gap-columns);
+  align-items: start;
+}
+.shots__tabs {
+  display: grid;
+  border-top: var(--rule-hair) solid var(--color-rule);
+}
+.shots__tabs button {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-xs);
+  text-align: left;
+  background: none;
+  border: 0;
+  border-bottom: var(--rule-hair) solid var(--color-rule);
+  color: var(--color-muted);
+  padding: 9px 6px 9px 0;
+  cursor: pointer;
+  font-size: var(--text-sm);
+  transition: color var(--dur-micro) var(--ease-out), padding-left var(--dur-micro) var(--ease-out);
+}
+.shots__tabs button .tab-no {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--color-muted);
+  min-width: 1.8em;
+}
 .shots__tabs button:hover { color: var(--color-ink); }
-.shots__tabs button:active { color: var(--color-accent); }
-.shots__tabs button[aria-selected="true"] { color: var(--color-ink); font-weight: 700; box-shadow: inset 3px 0 0 var(--color-accent); padding-left: var(--space-sm); }
-.shots__panels { display: grid; gap: var(--space-3xl); }
-.shot-panel { display: grid; gap: var(--space-lg); }
-.shot-panel h3 { font-size: var(--text-title); }
-.shot-panel ul { color: var(--color-ink-2); max-width: 70ch; }
-.shot-panel .narrow { max-width: 226px; }
+.shots__tabs button[aria-selected="true"] {
+  color: var(--color-ink);
+  font-weight: 700;
+  box-shadow: inset 3px 0 0 var(--color-accent);
+  padding-left: var(--space-sm);
+  background: var(--color-accent-soft);
+}
+.shots__tabs button[aria-selected="true"] .tab-no { color: var(--color-accent); }
+.shots__panels { display: grid; gap: var(--space-2xl); }
+.shot-panel { display: grid; gap: var(--space-md); }
+.shot-panel__meta {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  padding-bottom: var(--space-xs);
+  border-bottom: var(--rule-hair) solid var(--color-rule);
+}
+.shot-panel ul { color: var(--color-ink-2); max-width: 72ch; }
+.shot-panel .narrow { max-width: 240px; }
 html:not(.js) .shots__tabs { display: none; }
 html.js .shot-panel:not(.is-active) { display: none; }
-@media (max-width: 60rem) {
-  .shots { grid-template-columns: minmax(0, 1fr); }
-  .shots__tabs { display: none; }
-  html.js .shot-panel:not(.is-active) { display: grid; }
+
+/* 전체 기능 도감 */
+.group + .group {
+  margin-top: var(--space-2xl);
+  padding-top: var(--space-xl);
+  border-top: var(--rule-hair) solid var(--color-rule);
+}
+.group__title p { color: var(--color-muted); margin-top: var(--space-2xs); font-size: var(--text-sm); }
+.feat {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: var(--gap-columns);
+  margin: 0;
+}
+.feat div {
+  padding-block: var(--space-md);
+  border-top: var(--rule-hair) solid var(--color-rule);
+}
+.feat dt { font-weight: 700; margin-bottom: 4px; color: var(--color-ink); }
+.feat dd { margin: 0; color: var(--color-ink-2); font-size: var(--text-sm); }
+.feat__wide { grid-column: 1 / -1; }
+
+/* 플러그인 생태계 섹션 & 맞춤 SVG 도식 */
+.diagram-box {
+  border: var(--rule-hair) solid var(--color-rule);
+  border-radius: var(--radius-lg);
+  background: var(--color-paper-3);
+  padding: var(--space-lg);
+  margin-bottom: var(--space-xl);
+}
+.diagram-box__head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-xs);
+  margin-bottom: var(--space-md);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--color-muted);
+}
+.diagram-svg { width: 100%; height: auto; }
+.pack-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-md);
+  margin-top: var(--space-lg);
+}
+.pack-card {
+  display: grid;
+  gap: var(--space-xs);
+  padding: var(--space-md);
+  border: var(--rule-hair) solid var(--color-rule);
+  border-radius: var(--radius-card);
+  background: var(--color-paper-3);
+}
+.pack-card__id {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--color-accent);
+  font-weight: 700;
+}
+.pack-card h3 { font-size: var(--text-md); }
+.pack-card p { font-size: var(--text-sm); color: var(--color-ink-2); }
+.pack-card__meta {
+  padding-top: var(--space-xs);
+  border-top: var(--rule-hair) solid var(--color-rule);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--color-muted);
+}
+.inline-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  margin-top: var(--space-lg);
 }
 
-/* 전체 기능 */
-.group + .group { margin-top: var(--space-3xl); }
-.group h3 { font-size: var(--text-title); }
-.group > div > p { color: var(--color-muted); margin-top: var(--space-xs); }
-.feat { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--gap-columns); margin: 0; }
-.feat div { padding-block: var(--space-md); border-top: var(--rule-hair) solid var(--color-rule); }
-.feat dt { font-weight: 700; margin-bottom: var(--space-2xs); }
-.feat dd { margin: 0; color: var(--color-ink-2); }
-@media (max-width: 40rem) { .feat { grid-template-columns: minmax(0, 1fr); } }
+/* AI 연결 (MCP) */
+.prompts {
+  display: grid;
+  gap: var(--space-xs);
+  margin-bottom: var(--space-lg);
+  padding: var(--space-md);
+  border: var(--rule-hair) solid var(--color-rule);
+  border-radius: var(--radius-card);
+  background: var(--bench-bg);
+  color: var(--bench-ink);
+}
+.prompts p {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  max-width: none;
+}
+.prompts p::before { content: "> "; color: var(--bench-signal); font-weight: 700; }
+.steps {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  counter-reset: s;
+  border-top: var(--rule-hair) solid var(--color-rule);
+}
+.steps > li {
+  counter-increment: s;
+  margin: 0;
+  padding: var(--space-md) 0 var(--space-md) 2.75em;
+  border-bottom: var(--rule-hair) solid var(--color-rule);
+  position: relative;
+  color: var(--color-ink-2);
+}
+.steps > li::before {
+  content: "0" counter(s);
+  position: absolute;
+  left: 0;
+  top: var(--space-md);
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: var(--text-sm);
+  color: var(--color-accent);
+}
 
-/* AI 연결 */
-.prompts { display: grid; gap: var(--space-xs); margin-bottom: var(--space-xl); }
-.prompts p { font-family: var(--font-outlier); font-size: var(--text-lg); color: var(--color-ink); }
-.prompts p::before { content: "> "; color: var(--color-accent); }
-.steps { list-style: none; padding: 0; margin: 0; counter-reset: s; display: grid; gap: 0; border-top: var(--rule-hair) solid var(--color-rule); }
-.steps > li { counter-increment: s; margin: 0; padding: var(--space-md) 0 var(--space-md) 3em; border-bottom: var(--rule-hair) solid var(--color-rule); position: relative; color: var(--color-ink-2); }
-.steps > li::before { content: counter(s); position: absolute; left: 0; top: var(--space-md); font-family: var(--font-display); font-weight: 700; font-size: var(--text-xl); line-height: 1; color: var(--color-accent); }
-
-/* 테마 */
-.themes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap-columns); margin: var(--space-xl) 0; }
+/* 테마 17종 */
+.themes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-lg);
+  margin: var(--space-lg) 0;
+}
 .themes figure { margin: 0; }
-.themes img { border-radius: 6px; border: var(--rule-hair) solid var(--color-rule); }
-figcaption { color: var(--color-muted); font-size: var(--text-sm); margin-top: var(--space-xs); }
-@media (max-width: 40rem) { .themes { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.themes img {
+  border-radius: var(--radius-card);
+  border: var(--rule-hair) solid var(--color-rule);
+}
+figcaption {
+  color: var(--color-muted);
+  font-size: var(--text-xs);
+  margin-top: 6px;
+}
 
 /* 설치 */
-.os > li { grid-template-columns: minmax(0, 14em) minmax(0, 1fr) auto; align-items: start; }
+.os > li {
+  grid-template-columns: minmax(0, 12.5em) minmax(0, 1fr) auto;
+  align-items: start;
+}
 .os__dl { display: grid; gap: var(--space-xs); justify-items: stretch; }
-@media (max-width: 60rem) { .os > li { grid-template-columns: minmax(0, 1fr); } .os__dl { justify-items: start; } }
 
-/* 이전 버전 */
-#vlist { list-style: none; padding: 0; margin: var(--space-lg) 0 0; }
-#vlist li { display: flex; flex-wrap: wrap; gap: var(--space-2xs) var(--space-md); align-items: baseline; border-bottom: var(--rule-hair) solid var(--color-rule); padding: var(--space-xs) 0; margin: 0; }
-#vlist b { min-width: 64px; font-family: var(--font-outlier); }
+/* 이전 버전 목록 */
+#vlist {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  border-top: var(--rule-hair) solid var(--color-rule);
+}
+#vlist li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px var(--space-md);
+  align-items: baseline;
+  border-bottom: var(--rule-hair) solid var(--color-rule);
+  padding: var(--space-sm) 0;
+  margin: 0;
+  font-size: var(--text-sm);
+}
+#vlist b {
+  min-width: 68px;
+  font-family: var(--font-mono);
+  color: var(--color-ink);
+}
 
-/* 마지막 */
-.final { padding-block: var(--section-gap); border-top: var(--rule-hair) solid var(--color-rule); }
-.final .container { display: grid; gap: var(--space-lg); justify-items: start; }
-.final h2 { max-width: 16ch; }
-.final p { color: var(--color-muted); }
-.footer { border-top: var(--rule-hair) solid var(--color-rule); padding-block: var(--space-2xl); font-size: var(--text-sm); color: var(--color-muted); }
-.footer .container { display: grid; gap: var(--space-lg); }
-.footer__mark { display: flex; align-items: center; gap: var(--space-xs); font-family: var(--font-display); font-weight: 700; font-size: var(--text-xl); color: var(--color-ink); }
-.footer__mark img { width: 32px; height: 32px; }
-.footer__links { display: flex; flex-wrap: wrap; gap: var(--space-xs) var(--space-lg); }
+/* 마지막 다운로드 & DotoriLab 통합 푸터 */
+.final {
+  padding-block: var(--section-gap-s);
+  border-top: var(--rule-hair) solid var(--color-rule);
+  background: var(--color-paper-2);
+}
+.final .container {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-lg);
+}
+.final__copy { display: grid; gap: var(--space-xs); }
+.final__copy p { color: var(--color-muted); }
+
+.footer {
+  border-top: var(--rule-hair) solid var(--color-rule);
+  padding-block: var(--space-2xl) var(--space-xl);
+  font-size: var(--text-sm);
+  color: var(--color-muted);
+}
+.footer__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--gap-columns);
+  padding-bottom: var(--space-xl);
+  border-bottom: var(--rule-hair) solid var(--color-rule);
+}
+.footer__brand { display: grid; gap: var(--space-xs); align-content: start; }
+.footer__mark {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  font-weight: 700;
+  font-size: var(--text-lg);
+  color: var(--color-ink);
+}
+.footer__mark img { width: 26px; height: 26px; border-radius: 5px; }
+.footer__col-title {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  color: var(--color-ink);
+  margin-bottom: var(--space-sm);
+}
+.footer__list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 6px;
+}
+.footer__list a { text-decoration: none; color: var(--color-muted); }
+.footer__list a:hover { color: var(--color-accent); text-decoration: underline; }
+.footer__list a[aria-current="page"] { color: var(--color-ink); font-weight: 700; }
+.footer__bottom {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-xs) var(--space-lg);
+  padding-top: var(--space-md);
+  font-size: var(--text-xs);
+}
+
+/* 반응형 (태블릿 ~ 390px 모바일) */
+@media (max-width: 62rem) {
+  .hero__grid, .split, .footer__grid { grid-template-columns: minmax(0, 1fr); }
+  .spec-strip__list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .spec-strip__item { border-right: 0; padding: var(--space-md) 0; border-bottom: var(--rule-hair) solid var(--color-rule); }
+  .spec-strip__item:not(:first-child) { padding-left: 0; }
+  .spec-strip__item:nth-last-child(-n+2) { border-bottom: 0; }
+  .rows > li, .os > li { grid-template-columns: minmax(0, 1fr); gap: var(--space-xs); }
+  .os__dl { justify-items: start; grid-auto-flow: column; }
+  .pack-grid { grid-template-columns: minmax(0, 1fr); }
+  .shots { grid-template-columns: minmax(0, 1fr); gap: var(--space-lg); }
+  .shots__tabs {
+    display: flex;
+    overflow-x: auto;
+    gap: 6px;
+    border-top: 0;
+    padding-bottom: 4px;
+    scrollbar-width: thin;
+  }
+  .shots__tabs button {
+    flex: none;
+    border: var(--rule-hair) solid var(--color-rule);
+    border-radius: var(--radius-pill);
+    padding: 6px 12px;
+    white-space: nowrap;
+  }
+  .shots__tabs button[aria-selected="true"] {
+    box-shadow: none;
+    border-color: var(--color-accent);
+    padding-left: 12px;
+  }
+}
+@media (max-width: 40rem) {
+  .deck {
+    aspect-ratio: auto;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: auto;
+    grid-auto-rows: minmax(76px, auto);
+    grid-template-areas: "bar bar" "ed ed" "term term" "mon ros" "ser ser";
+  }
+  .pane, .pane__head { font-size: 10.5px; }
+  .deck[data-state="scattered"] .pane--ed { transform: translate(2%, 6%) rotate(-2deg); }
+  .deck[data-state="scattered"] .pane--term { transform: translate(-2%, -6%) rotate(1.5deg); }
+  .deck[data-state="scattered"] .pane--mon { transform: translate(4%, -12%) rotate(2.5deg); }
+  .deck[data-state="scattered"] .pane--ros { transform: translate(-4%, -10%) rotate(-2.5deg); }
+  .deck[data-state="scattered"] .pane--ser { transform: translate(2%, -18%) rotate(2deg); }
+  .feat { grid-template-columns: minmax(0, 1fr); }
+  .themes { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-sm); }
+  .os__dl { grid-auto-flow: row; }
+  .spec-strip__list { grid-template-columns: minmax(0, 1fr); }
+  .spec-strip__item:nth-last-child(2) { border-bottom: var(--rule-hair) solid var(--color-rule); }
+}
 </style>
 </head>
 <body>
-<nav class="nav" aria-label="주 메뉴"><div class="container">
-  <a class="brand" href="#top"><img src="icon.png" alt=""><span>JetDeck</span></a>
-  <div class="nav__links">
-    <a href="#features">기능</a><a href="#screens">화면</a><a href="#mcp">AI 연결</a><a href="#install">설치</a>
-    <a href="#start">시작하기</a><a href="#help">문제 해결</a><a href="#versions">이전 버전</a>
+<a class="skip-link" href="#main">본문으로 바로가기</a>
+
+<nav class="nav" aria-label="주 메뉴">
+  <div class="container">
+    <div class="brand-group">
+      <a class="brand-org" href="https://github.com/DotoriLab">DotoriLab</a>
+      <span class="brand-sep" aria-hidden="true">/</span>
+      <a class="brand" href="#top"><img src="icon.png" alt=""><span>JetDeck</span></a>
+      <a class="ver-pill" id="nav-ver" href="https://github.com/DotoriLab/JetDeck/blob/main/docs/releases/v6.1.3.md">v6.1.3</a>
+    </div>
+    <div class="nav__links">
+      <a href="#features">기능</a>
+      <a href="#screens">화면</a>
+      <a href="#plugins">플러그인</a>
+      <a href="#mcp">AI 연결</a>
+      <a href="#install">설치</a>
+      <a href="#start">시작하기</a>
+      <a href="https://github.com/DotoriLab/JetDeck">GitHub</a>
+    </div>
+    <div class="nav__actions">
+      <button class="btn btn--icon" id="theme-toggle" type="button" aria-label="화면 테마 전환" title="라이트/다크 모드 전환" hidden>
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <circle cx="8" cy="8" r="3.2" stroke="currentColor" stroke-width="1.4"/>
+          <path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M12.6 3.4l-1.1 1.1M4.5 11.5l-1.1 1.1" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+        </svg>
+      </button>
+      <a class="btn btn--primary" data-dl="win" href="https://github.com/DotoriLab/JetDeck/releases/latest">다운로드</a>
+    </div>
   </div>
-  <a class="btn btn--primary" data-dl="win" href="https://github.com/Dawnilove/JetDeck/releases/latest">다운로드</a>
-</div></nav>
+</nav>
 
 <header class="hero" id="top">
   <div class="container hero__grid">
     <div class="hero__text">
-      <h1>젯슨 하나 다루는데<br>창 다섯 개<br>띄우지 마세요.</h1>
-      <p class="lead">터미널부터 시리얼까지 한 창에. 기기에는 SSH 서버만 있으면 돼요.</p>
+      <p class="kicker"><span class="kicker__led" aria-hidden="true"></span>DotoriLab · 임베디드 계측 워크벤치 · SSH / ROS2 / UART</p>
+      <h1>젯슨 하나 다루는데 창 다섯 개 띄우지 마세요.</h1>
+      <p class="lead">터미널, 원격 편집기, 시스템 모니터, ROS2, 파일 전송, 시리얼 콘솔을 한 창에 모았습니다. 기기에는 SSH 서버만 있으면 됩니다.</p>
       <div class="hero__actions">
-        <a class="btn btn--primary" data-dl="win" href="https://github.com/Dawnilove/JetDeck/releases/latest">Windows용 무료 다운로드</a>
-        <a class="btn" href="#screens">화면 둘러보기</a>
+        <a class="btn btn--primary" data-dl="win" href="https://github.com/DotoriLab/JetDeck/releases/latest">Windows 설치판 받기</a>
+        <a class="btn" href="#screens">화면 도감 보기</a>
       </div>
-      <p class="hero__more">다른 설치 방법:
-        <a data-dl="portable" href="https://github.com/Dawnilove/JetDeck/releases/latest">Windows 포터블</a>,
-        <a data-dl="linux" href="https://github.com/Dawnilove/JetDeck/releases/latest">Linux AppImage</a>,
-        <a data-dl="linux-arm" href="https://github.com/Dawnilove/JetDeck/releases/latest">Linux arm64 (Jetson)</a></p>
-      <p class="ver" id="ver">최신 버전</p>
+      <div class="hero__meta">
+        <div class="hero__more">
+          <span>다른 패키지:</span>
+          <a data-dl="portable" href="https://github.com/DotoriLab/JetDeck/releases/latest">Windows 포터블</a>
+          <a data-dl="linux" href="https://github.com/DotoriLab/JetDeck/releases/latest">Linux x64 AppImage</a>
+          <a data-dl="linux-arm" href="https://github.com/DotoriLab/JetDeck/releases/latest">Linux arm64 (Jetson)</a>
+        </div>
+        <p class="hero__ver" id="ver">최신 버전 v6.1.3 · Apache-2.0 · 기기 추가 설치 0개</p>
+      </div>
     </div>
 
     <div class="deck-wrap">
-      <div class="deck" id="deck" data-state="scattered" role="group" aria-label="젯슨 작업에 쓰는 창 다섯 개">
-        <div class="deck__bar" aria-hidden="true"><img src="icon.png" alt=""><b>JetDeck</b><span class="deck__host">orin, 연결됨</span></div>
-        <div class="pane pane--ed">
-          <div class="pane__head"><span class="was">VS Code 원격</span><span class="now">편집기</span><span>bringup.launch.py</span></div>
-          <div class="pane__body"><span class="c-accent">from</span> launch <span class="c-accent">import</span> LaunchDescription
-<span class="c-accent">from</span> launch_ros.actions <span class="c-accent">import</span> Node
+      <div class="deck-frame">
+        <div class="deck-frame__meta">
+          <span>BENCH PREVIEW · 5 TOOLS → 1 WORKSPACE</span>
+          <span class="deck-frame__state" id="deck-state-label">SCATTERED (5)</span>
+        </div>
+        <div class="deck" id="deck" data-state="scattered" role="group" aria-label="젯슨 작업에 쓰는 창 다섯 개">
+          <div class="deck__bar" aria-hidden="true"><img src="icon.png" alt=""><b>JetDeck</b><span class="deck__host">orin · 192.168.55.1 · SSH</span></div>
+          <div class="pane pane--ed">
+            <div class="pane__head"><span class="was">VS Code 원격</span><span class="now">편집기</span><span>bringup.launch.py</span></div>
+            <div class="pane__body"><span class="c-signal">from</span> launch <span class="c-signal">import</span> LaunchDescription
+<span class="c-signal">from</span> launch_ros.actions <span class="c-signal">import</span> Node
 
-<span class="c-accent">def</span> generate_launch_description():
-    <span class="c-accent">return</span> LaunchDescription([
-        Node(package=<span class="c-muted">'my_robot'</span>,
-             executable=<span class="c-muted">'driver'</span>),
+<span class="c-signal">def</span> generate_launch_description():
+    <span class="c-signal">return</span> LaunchDescription([
+        Node(package=<span class="c-dim">'my_robot'</span>,
+             executable=<span class="c-dim">'driver'</span>),
     ])</div>
-        </div>
-        <div class="pane pane--term">
-          <div class="pane__head"><span class="was">PuTTY</span><span class="now">터미널</span><span>orin</span></div>
-          <div class="pane__body"><span class="c-accent">orin@ubuntu:~/ros2_ws$</span> colcon build
-<span class="c-accent">orin@ubuntu:~/ros2_ws$</span> ros2 launch my_robot bringup.launch.py</div>
-        </div>
-        <div class="pane pane--mon">
-          <div class="pane__head"><span class="was">jtop</span><span class="now">시스템 모니터</span></div>
-          <div class="pane__body pane__body--meters">
-            <div class="meter"><span>CPU</span><i style="--v:.42"></i><span>42%</span></div>
-            <div class="meter"><span>GPU</span><i style="--v:.67"></i><span>67%</span></div>
-            <div class="meter"><span>메모리</span><i style="--v:.55"></i><span>55%</span></div>
-            <div class="meter"><span>온도</span><i style="--v:.48"></i><span>48°C</span></div>
+          </div>
+          <div class="pane pane--term">
+            <div class="pane__head"><span class="was">PuTTY</span><span class="now">터미널</span><span>orin</span></div>
+            <div class="pane__body"><span class="c-signal">orin@ubuntu:~/ros2_ws$</span> colcon build
+<span class="c-signal">orin@ubuntu:~/ros2_ws$</span> ros2 launch my_robot bringup.launch.py</div>
+          </div>
+          <div class="pane pane--mon">
+            <div class="pane__head"><span class="was">jtop</span><span class="now">시스템 모니터</span></div>
+            <div class="pane__body pane__body--meters">
+              <div class="meter"><span>CPU</span><i style="--v:.42"></i><span>42%</span></div>
+              <div class="meter"><span>GPU</span><i style="--v:.67"></i><span>67%</span></div>
+              <div class="meter"><span>MEM</span><i style="--v:.55"></i><span>55%</span></div>
+              <div class="meter"><span>TEMP</span><i style="--v:.48"></i><span>48°C</span></div>
+            </div>
+          </div>
+          <div class="pane pane--ros">
+            <div class="pane__head"><span class="was">ros2 topic hz</span><span class="now">ROS2</span></div>
+            <div class="pane__body">/scan             <span class="c-signal">10 Hz</span>
+/camera/image_raw <span class="c-signal">30 Hz</span>
+/cmd_vel          <span class="c-signal">20 Hz</span></div>
+          </div>
+          <div class="pane pane--ser">
+            <div class="pane__head"><span class="was">PuTTY 시리얼</span><span class="now">시리얼</span><span>ttyACM0 · 115200</span></div>
+            <div class="pane__body"><span class="c-dim">[  0.000000]</span> Booting Linux on physical CPU 0x0</div>
           </div>
         </div>
-        <div class="pane pane--ros">
-          <div class="pane__head"><span class="was">ros2 topic hz</span><span class="now">ROS2</span></div>
-          <div class="pane__body">/scan              <span class="c-accent">10 Hz</span>
-/camera/image_raw  <span class="c-accent">30 Hz</span>
-/cmd_vel           <span class="c-accent">20 Hz</span></div>
-        </div>
-        <div class="pane pane--ser">
-          <div class="pane__head"><span class="was">PuTTY 시리얼</span><span class="now">시리얼</span><span>/dev/ttyACM0, 115200</span></div>
-          <div class="pane__body"><span class="c-muted">[    0.000000]</span> Booting Linux on physical CPU 0x0</div>
-        </div>
       </div>
-      <button class="btn" id="deck-toggle" type="button" hidden>한 창으로 합치기</button>
-      <p class="deck-note" id="deck-note" aria-live="polite">창을 누르면 다섯 개가 한 창으로 들어가요.</p>
+      <div class="deck-controls">
+        <button class="btn" id="deck-toggle" type="button" hidden>한 창으로 합치기</button>
+        <p class="deck-note" id="deck-note" aria-live="polite">창을 누르면 다섯 개가 JetDeck 한 창으로 정렬됩니다.</p>
+      </div>
     </div>
   </div>
 </header>
 
-<main>
-  <section class="section" id="why">
+<section class="spec-strip" aria-label="핵심 사양">
+  <div class="container">
+    <dl class="spec-strip__list">
+      <div class="spec-strip__item"><dt>0개</dt><dd>기기 쪽 추가 설치 (SSH 서버만 사용)</dd></div>
+      <div class="spec-strip__item"><dt>5 → 1</dt><dd>터미널 · 편집 · 모니터 · ROS2 · 시리얼 통합</dd></div>
+      <div class="spec-strip__item"><dt>v6.1.3</dt><dd>서명된 플러그인 팩 · 권한 · 시리얼 읽기</dd></div>
+      <div class="spec-strip__item"><dt>Win · Linux</dt><dd>x64 및 arm64(Jetson 본체) 지원</dd></div>
+    </dl>
+  </div>
+</section>
+
+<main id="main">
+  <section class="section section--first" id="why">
     <div class="container">
       <div class="split">
         <div class="head">
+          <span class="sec-index">01 / WORKBENCH</span>
           <h2>젯슨 작업, 이제 앱 하나로 끝내세요</h2>
-          <p class="lead">PuTTY, WinSCP, VS Code 원격, jtop… 젯슨 하나에 쓰던 도구들을 한곳에 모았어요.</p>
+          <p class="lead">PuTTY, WinSCP, VS Code 원격, jtop 등 보드 하나를 다루기 위해 열어 두던 도구를 한 작업 공간에 모았습니다.</p>
         </div>
         <ul class="rows">
-          <li><b>기기에 깔 게 없어요</b><p>SSH만 켜져 있으면 바로 연결 (JetPack 기본 상태도 OK). VS Code 원격처럼 기기에 서버를 설치하지 않아요.</p></li>
-          <li><b>창을 오갈 필요가 없어요</b><p>왼쪽에서 파일 열고, 아래에서 명령 실행, 오른쪽에서 CPU, GPU, 온도 확인. 끊기면 자동으로 다시 연결돼요.</p></li>
-          <li><b>AI에게 맡길 수 있어요</b><p>Claude, Cursor 같은 AI가 기기에서 명령을 실행하고 파일을 고쳐요. 위험한 명령은 내가 허용해야만 실행돼요.</p></li>
+          <li><b>기기에 설치할 게 없습니다</b><p>SSH만 켜져 있으면 바로 연결합니다(JetPack 기본 상태 지원). VS Code 원격처럼 기기에 서버를 설치하지 않습니다.</p></li>
+          <li><b>창을 오갈 필요가 없습니다</b><p>왼쪽에서 파일을 열고, 아래에서 명령을 실행하고, 오른쪽에서 CPU·GPU·온도를 봅니다. 연결이 끊기면 자동으로 다시 붙습니다.</p></li>
+          <li><b>통제 가능한 AI · 확장</b><p>MCP 연결과 JSON 플러그인 팩으로 작업을 자동화합니다. 위험한 명령과 파일 쓰기·터널·시리얼 열기는 항상 승인 창을 거칩니다.</p></li>
         </ul>
       </div>
-      <img class="shot" style="margin-top: var(--space-2xl)" src="images/workspace.png" width="1264" height="761" alt="JetDeck 작업 공간: 왼쪽 탐색기, 가운데 편집기와 터미널, 오른쪽 시스템 모니터">
-      <dl class="facts">
-        <div><dt>설치 0개</dt><dd>Device 쪽 준비물</dd></div>
-        <div><dt>한 창</dt><dd>터미널, 편집, 모니터, ROS2</dd></div>
-        <div><dt>Windows, Linux</dt><dd>arm64(젯슨 본체)도</dd></div>
-        <div><dt>무료</dt><dd>개인, 교육 목적</dd></div>
-      </dl>
+      <figure class="figure-frame">
+        <img src="images/workspace.png" width="1264" height="761" alt="JetDeck 작업 공간: 왼쪽 탐색기, 가운데 편집기와 터미널, 오른쪽 시스템 모니터">
+        <figcaption class="figure-frame__cap">
+          <span class="mono">FIG 01 · WORKSPACE</span>
+          <span>왼쪽 파일 탐색기 · 가운데 Monaco 편집기와 분할 터미널 · 오른쪽 Jetson 시스템 모니터</span>
+        </figcaption>
+      </figure>
     </div>
   </section>
 
   <section class="section section--band" id="compare">
     <div class="container split">
       <div class="head">
+        <span class="sec-index">02 / COMPARISON</span>
         <h2>외우고 설치하던 일을 버튼 하나로</h2>
+        <p class="lead">자주 쓰는 임베디드 작업 흐름을 별도 유틸리티 없이 바로 실행합니다.</p>
       </div>
       <div class="table">
         <table class="vs">
-          <caption class="visually-hidden">보통 방법과 JetDeck 비교</caption>
-          <thead><tr><th scope="col">하고 싶은 일</th><th scope="col">보통은</th><th scope="col">JetDeck이면</th></tr></thead>
+          <caption class="visually-hidden">기존 방법과 JetDeck 비교</caption>
+          <thead>
+            <tr><th scope="col">작업</th><th scope="col">기존 방식</th><th scope="col">JetDeck</th></tr>
+          </thead>
           <tbody>
-            <tr><td>명령 실행</td><td class="wrap">PuTTY, Windows 터미널</td><td class="wrap">탭, 분할 터미널</td></tr>
-            <tr><td>코드 편집</td><td class="wrap">VS Code 원격 (기기에 서버 설치)</td><td class="wrap">탐색기 + 편집기, 기기에 설치 없음</td></tr>
-            <tr><td>상태 확인</td><td class="wrap"><code>jtop</code> 설치, <code>tegrastats</code> 해석</td><td class="wrap">CPU 코어, GPU, 온도, 전력 그래프</td></tr>
-            <tr><td>파일 주고받기</td><td class="wrap">WinSCP, <code>scp</code></td><td class="wrap">끌어다 놓기</td></tr>
-            <tr><td>Jupyter, 대시보드</td><td class="wrap"><code>ssh -L 8888:…</code> 외우기</td><td class="wrap">버튼 한 번 포트 포워딩</td></tr>
-            <tr><td>ROS2 토픽 확인</td><td class="wrap"><code>ros2 topic hz …</code> 반복 입력</td><td class="wrap">목록에서 골라 실시간 Hz</td></tr>
-            <tr><td>네트워크가 죽었을 때</td><td class="wrap">PuTTY 시리얼 설정</td><td class="wrap">포트 고르고 연결</td></tr>
+            <tr><td>명령 실행</td><td class="wrap">PuTTY, Windows 터미널</td><td class="wrap">탭 · 분할 터미널, 자동 재연결</td></tr>
+            <tr><td>코드 편집</td><td class="wrap">VS Code 원격 (기기에 서버 설치)</td><td class="wrap">탐색기 + Monaco 편집기, 기기 설치 없음</td></tr>
+            <tr><td>상태 계측</td><td class="wrap"><code>jtop</code> 설치, <code>tegrastats</code> 해석</td><td class="wrap">코어별 CPU · GPU · 온도 · 전력 그래프</td></tr>
+            <tr><td>파일 전송</td><td class="wrap">WinSCP, <code>scp</code> 명령</td><td class="wrap">양쪽 목록, 끌어다 놓기, 폴더 통째 전송</td></tr>
+            <tr><td>웹 대시보드</td><td class="wrap"><code>ssh -L 8888:…</code> 옵션 암기</td><td class="wrap">Jupyter · TensorBoard 프리셋 포트 포워딩</td></tr>
+            <tr><td>ROS2 점검</td><td class="wrap"><code>ros2 topic hz …</code> 반복 입력</td><td class="wrap">토픽 목록 선택, 실시간 echo · hz · launch</td></tr>
+            <tr><td>네트워크 단절</td><td class="wrap">별도 시리얼 프로그램 설정</td><td class="wrap">내장 시리얼 콘솔, 포트·보율 선택</td></tr>
           </tbody>
         </table>
       </div>
@@ -353,152 +1068,165 @@ figcaption { color: var(--color-muted); font-size: var(--text-sm); margin-top: v
 
   <section class="section" id="screens">
     <div class="container">
-      <div class="head"><h2>자주 쓰는 화면</h2></div>
+      <div class="head">
+        <span class="sec-index">03 / SCREEN ATLAS</span>
+        <h2>화면 도감 (17종)</h2>
+        <p class="lead">작업 공간 밖에서도 연결 관리, ROS2, 시리얼, 기기 점검, 플러그인, AI 승인까지 한 앱 안에서 처리합니다.</p>
+      </div>
       <div class="shots">
         <div class="shots__tabs" role="tablist" aria-label="화면 고르기" aria-orientation="vertical"></div>
         <div class="shots__panels">
           <article class="shot-panel" data-name="연결 관리">
             <img class="shot" loading="lazy" src="images/hosts.png" width="1264" height="761" alt="연결 관리 화면">
-            <h3>연결 관리</h3><ul>
-              <li>기기를 저장해 두고 클릭 한 번으로 접속</li>
-              <li>지금 켜져 있는 기기는 온라인 표시</li>
-              <li>IP를 몰라도 <b>주변 Device 찾기</b>로 자동 검색</li>
+            <div class="shot-panel__meta"><h3>연결 관리</h3><span class="mono note">01 / 17</span></div>
+            <ul>
+              <li>기기를 저장해 두고 클릭 한 번으로 접속합니다.</li>
+              <li>켜져 있는 기기는 온라인 상태로 표시합니다.</li>
+              <li>IP를 몰라도 <b>주변 Device 찾기</b>로 자동 검색합니다.</li>
             </ul>
           </article>
           <article class="shot-panel" data-name="파일 전송">
             <img class="shot" loading="lazy" src="images/files.png" width="1264" height="761" alt="파일 전송 화면">
-            <h3>파일 전송</h3><ul>
-              <li>내 PC ↔ 기기 양쪽 목록을 나란히</li>
-              <li>끌어다 놓으면 끝, 폴더도 통째로</li>
-              <li>진행률, 속도 표시, 전송 대기열과 취소</li>
+            <div class="shot-panel__meta"><h3>파일 전송</h3><span class="mono note">02 / 17</span></div>
+            <ul>
+              <li>내 PC와 기기 폴더를 양쪽에 나란히 표시합니다.</li>
+              <li>파일과 폴더를 끌어다 놓아 동시 4개까지 전송합니다.</li>
+              <li>진행률, 전송 속도, 대기열 취소를 지원합니다.</li>
             </ul>
           </article>
           <article class="shot-panel" data-name="ROS2 도구">
             <img class="shot" loading="lazy" src="images/ros.png" width="1280" height="720" alt="ROS2 화면">
-            <h3>ROS2 도구</h3><ul>
-              <li>토픽, 노드 목록에서 골라 echo, hz 실시간 확인</li>
-              <li>launch 파일을 찾아 바로 실행</li>
-              <li>서비스 호출, 파라미터 설정, bag 재생, 녹화</li>
+            <div class="shot-panel__meta"><h3>ROS2 도구</h3><span class="mono note">03 / 17</span></div>
+            <ul>
+              <li>토픽과 노드 목록에서 echo, hz를 실시간 확인합니다.</li>
+              <li>워크스페이스와 패키지의 launch 파일을 바로 실행합니다.</li>
+              <li>서비스 호출, 파라미터 읽기·설정, bag 재생·녹화를 지원합니다.</li>
             </ul>
           </article>
           <article class="shot-panel" data-name="포트 포워딩">
             <img class="shot" loading="lazy" src="images/forward.png" width="1264" height="761" alt="포트 포워딩 화면">
-            <h3>포트 포워딩</h3><ul>
-              <li>Jupyter, TensorBoard는 프리셋으로 한 번에</li>
-              <li>접속하면 자동으로 시작</li>
-              <li>로컬, 원격, 동적(SOCKS5) 모두 지원</li>
+            <div class="shot-panel__meta"><h3>포트 포워딩</h3><span class="mono note">04 / 17</span></div>
+            <ul>
+              <li>Jupyter, TensorBoard는 프리셋 버튼으로 바로 엽니다.</li>
+              <li>호스트 접속 시 자동 시작되도록 설정할 수 있습니다.</li>
+              <li>로컬, 원격, 동적(SOCKS5) 포워딩을 모두 지원합니다.</li>
             </ul>
           </article>
           <article class="shot-panel" data-name="시리얼 콘솔">
             <img class="shot" loading="lazy" src="images/serial.png" width="1264" height="761" alt="시리얼 연결 설정">
-            <h3>시리얼 콘솔</h3><ul>
-              <li>SSH가 안 될 때의 비상구</li>
-              <li>포트와 속도만 고르면 끝 (젯슨 기본 115200)</li>
-              <li>케이블이 빠졌다 꽂혀도 자동 재연결</li>
+            <div class="shot-panel__meta"><h3>시리얼 콘솔</h3><span class="mono note">05 / 17</span></div>
+            <ul>
+              <li>네트워크나 SSH가 안 될 때 부팅 로그를 확인하는 비상구입니다.</li>
+              <li>포트와 속도(Jetson 기본 115200)만 고르면 바로 연결됩니다.</li>
+              <li>케이블이 빠졌다 다시 꽂혀도 자동으로 재연결합니다.</li>
             </ul>
           </article>
           <article class="shot-panel" data-name="모니터 기록">
             <img class="shot" loading="lazy" src="images/activity.png" width="1264" height="761" alt="모니터 기록 그래프 화면">
-            <h3>모니터 기록</h3><ul>
-              <li>CPU, GPU, 메모리, 온도, 전력을 최근 1시간까지 그래프로</li>
-              <li>5분, 15분, 30분, 1시간 범위 전환</li>
-              <li>CSV로 내보내기</li>
+            <div class="shot-panel__meta"><h3>모니터 기록</h3><span class="mono note">06 / 17</span></div>
+            <ul>
+              <li>CPU, GPU, 메모리, 온도, 전력을 최근 1시간까지 기록합니다.</li>
+              <li>5분, 15분, 30분, 1시간 범위로 전환해 추이를 살핍니다.</li>
+              <li>계측 데이터를 CSV 파일로 내보낼 수 있습니다.</li>
             </ul>
           </article>
           <article class="shot-panel" data-name="프로세스">
             <img class="shot" loading="lazy" src="images/proc.png" width="1264" height="761" alt="프로세스 목록 화면">
-            <h3>프로세스</h3><ul>
-              <li>CPU, 메모리, PID 순으로 정렬, 이름으로 검색</li>
-              <li>내 계정의 프로세스는 버튼으로 종료</li>
-              <li>sshd, 시스템 프로세스는 종료를 막거나 경고해요</li>
+            <div class="shot-panel__meta"><h3>프로세스</h3><span class="mono note">07 / 17</span></div>
+            <ul>
+              <li>CPU, 메모리, PID 순 정렬과 이름 검색을 지원합니다.</li>
+              <li>내 계정의 프로세스는 버튼으로 종료할 수 있습니다.</li>
+              <li><code>sshd</code>와 시스템 핵심 프로세스는 종료를 막거나 경고합니다.</li>
             </ul>
           </article>
           <article class="shot-panel" data-name="영상 입력 미리보기">
             <img class="shot" loading="lazy" src="images/camera.png" width="1264" height="761" alt="카메라 미리보기 화면">
-            <h3>영상 입력 미리보기</h3><ul>
-              <li>기기에 꽂은 USB 카메라 등 영상 입력을 앱 안에서 바로 확인</li>
-              <li>장치, 해상도, fps를 고르고 시작</li>
-              <li>정지하면 기기 쪽 실행도 함께 종료</li>
+            <div class="shot-panel__meta"><h3>영상 입력 미리보기</h3><span class="mono note">08 / 17</span></div>
+            <ul>
+              <li>기기에 연결된 USB 카메라 등 V4L2 영상 입력을 앱에서 확인합니다.</li>
+              <li>장치, 해상도, fps를 고르고 바로 미리보기를 시작합니다.</li>
+              <li>정지하면 기기 쪽 스트림 프로세스도 함께 종료합니다.</li>
             </ul>
           </article>
           <article class="shot-panel" data-name="Git 상태 표시">
             <img class="shot" loading="lazy" src="images/git.png" width="1264" height="761" alt="탐색기의 Git 상태 표시">
-            <h3>Git 상태 표시</h3><ul>
-              <li>탐색기에서 브랜치와 바뀐 파일을 한눈에 (M, U 표시)</li>
-              <li>바뀐 파일이 들어 있는 폴더에도 점 표시</li>
-              <li>기기에 git만 있으면 되고, 따로 설치할 것 없음</li>
+            <div class="shot-panel__meta"><h3>Git 상태 표시</h3><span class="mono note">09 / 17</span></div>
+            <ul>
+              <li>탐색기에서 현재 브랜치와 바뀐 파일(M, U)을 표시합니다.</li>
+              <li>수정된 파일이 들어 있는 상위 폴더에도 표시가 붙습니다.</li>
+              <li>기기에 <code>git</code>만 있으면 별도 설치 없이 동작합니다.</li>
             </ul>
           </article>
-          <article class="shot-panel" data-name="파일 검색, 바꾸기">
+          <article class="shot-panel" data-name="파일 검색 · 바꾸기">
             <img class="shot" loading="lazy" src="images/search.png" width="1264" height="761" alt="파일 검색, 바꾸기 화면">
-            <h3>파일 검색, 바꾸기</h3><ul>
-              <li>기기 폴더 안의 글자를 찾고, 결과를 누르면 그 줄로 이동</li>
-              <li>정규식, 대소문자 구분, 체크한 파일만 전체 바꾸기</li>
-              <li>바꾸기 전에 확인 창, 읽은 뒤 파일이 바뀌었으면 건너뜀</li>
+            <div class="shot-panel__meta"><h3>파일 검색 · 바꾸기</h3><span class="mono note">10 / 17</span></div>
+            <ul>
+              <li>원격 폴더 안에서 문자열을 찾고 결과를 누르면 해당 줄로 이동합니다.</li>
+              <li>정규식, 대소문자 구분, 선택한 파일만 전체 바꾸기를 지원합니다.</li>
+              <li>바꾸기 전에 확인 창을 띄우고, 그사이 바뀐 파일은 건너뜁니다.</li>
             </ul>
           </article>
-          <article class="shot-panel" data-name="파일 비교, 탭 복원">
+          <article class="shot-panel" data-name="파일 비교 · 탭 복원">
             <img class="shot" loading="lazy" src="images/diff.png" width="1264" height="761" alt="기기의 저장된 파일과 편집 내용을 나란히 비교하는 화면">
-            <h3>파일 비교, 탭 복원</h3><ul>
-              <li>"Device와 비교"로 기기에 저장된 파일과 지금 내용을 나란히 보기</li>
-              <li>저장하려는데 기기에서 파일이 바뀌었으면 달라진 부분을 보고 덮어쓰기</li>
-              <li>다시 연결하면 열어 둔 파일 탭이 돌아와요 (저장 안 한 내용은 제외)</li>
+            <div class="shot-panel__meta"><h3>파일 비교 · 탭 복원</h3><span class="mono note">11 / 17</span></div>
+            <ul>
+              <li>"Device와 비교"로 기기 저장본과 편집본을 나란히 대조합니다.</li>
+              <li>저장 시 기기 쪽 파일이 변경됐다면 차이를 확인한 뒤 덮어씁니다.</li>
+              <li>다시 연결하면 열어 두었던 파일 탭을 자동으로 복원합니다.</li>
             </ul>
           </article>
           <article class="shot-panel" data-name="탐색기 배지 (플러그인)">
             <img class="shot narrow" loading="lazy" src="images/badges.png" width="226" height="366" alt="탐색기의 배지: 파일 옆 작은 표시, 폴더 점, 브랜치 이름, 위험한 저장소 경고">
-            <h3>탐색기 배지 (플러그인)</h3><ul>
-              <li>폴더를 열면 팩의 읽기 명령이 저절로 돌고, 파일, 폴더 옆에 작은 표시가 붙어요</li>
-              <li>공식 "개발 도구(베타)" 팩의 Git 상태 배지는 기본 꺼짐. 저장소 설정이 위험하면 git을 실행하지 않고 ⚠로 알려요</li>
-              <li>"탐색기 배지" 스위치로 언제든 끌 수 있어요</li>
+            <div class="shot-panel__meta"><h3>탐색기 배지 (플러그인)</h3><span class="mono note">12 / 17</span></div>
+            <ul>
+              <li>폴더를 열면 팩의 읽기 전용 명령이 돌아 파일·폴더 옆에 배지를 붙입니다.</li>
+              <li>저장소 설정이 위험하면 <code>git</code>을 실행하지 않고 경고 표시로 알립니다.</li>
+              <li>"탐색기 배지" 스위치로 언제든 끌 수 있습니다.</li>
             </ul>
           </article>
-          <article class="shot-panel" data-name="서비스">
+          <article class="shot-panel" data-name="서비스 (systemd)">
             <img class="shot" loading="lazy" src="images/services.png" width="1264" height="761" alt="서비스 화면">
-            <h3>서비스</h3><ul>
-              <li>systemd 서비스를 목록으로 보고 이름으로 검색</li>
-              <li>시작, 정지, 재시작, 로그 마지막 200줄과 실시간 로그</li>
-              <li>실패한 서비스만 모아 보기</li>
+            <div class="shot-panel__meta"><h3>서비스 (systemd)</h3><span class="mono note">13 / 17</span></div>
+            <ul>
+              <li>systemd 서비스 목록을 검색하고 실패한 서비스만 모아 봅니다.</li>
+              <li>시작, 정지, 재시작과 최근 200줄·실시간 <code>journalctl</code> 로그를 봅니다.</li>
+              <li><code>sudo</code> 비밀번호는 새 터미널에서 직접 입력합니다.</li>
             </ul>
           </article>
           <article class="shot-panel" data-name="기기 점검">
             <img class="shot" loading="lazy" src="images/health.png" width="1264" height="761" alt="기기 점검 화면">
-            <h3>기기 점검</h3><ul>
-              <li>온도, Wi-Fi 신호, 디스크 SMART, 실패한 서비스를 읽기만 해서 보여줘요</li>
-              <li>연결된 동안 1분마다 확인하고 문제가 생기면 알림</li>
-              <li>SMART는 기기에 smartmontools가 있을 때만</li>
+            <div class="shot-panel__meta"><h3>기기 점검</h3><span class="mono note">14 / 17</span></div>
+            <ul>
+              <li>온도, Wi-Fi 신호, 디스크 SMART, 실패한 서비스를 읽기 전용으로 점검합니다.</li>
+              <li>연결된 동안 1분마다 상태를 확인하고 이상이 생기면 알립니다.</li>
+              <li>SMART 정보는 기기에 <code>smartmontools</code>가 있을 때 표시합니다.</li>
             </ul>
           </article>
           <article class="shot-panel" data-name="플러그인">
             <img class="shot" loading="lazy" src="images/plugins.png" width="1264" height="761" alt="플러그인 팩이 만든 성능, 장치 화면: 팬 상태와 I2C 버스 표">
-            <h3>플러그인</h3><ul>
-              <li>JSON 팩 파일에 명령, 표, 버튼을 적으면 화면이 생겨요</li>
-              <li>내 PC에서 코드는 실행되지 않고, 읽기로 증명된 명령만 묻지 않고 실행</li>
-              <li>외부 팩은 명령 전문을 읽고 허용해야 켜져요</li>
-              <li>5.1: 끝나지 않는 출력을 실시간 로그로 보고, 팩에 입력 칸을 넣을 수 있어요</li>
-              <li>5.2: 읽기 명령을 되풀이해서 숫자를 시계열 그래프로 그려요 (공식 "센서 그래프": 온도, 메모리, 부하, GPU, 팬)</li>
-              <li>5.3: 폴더를 열면 파일 옆에 작은 표시(Git 상태 등)를 붙이는 탐색기 배지. 읽기 명령만, 끌 수 있어요</li>
-              <li>5.4: ROS2 launch 실행, bag 재생, 녹화를 팩으로도 써 볼 수 있어요 (공식 "ROS2 실시간, launch, bag" 베타, 기본 꺼짐, 실행할 때마다 확인). 팩에 정지 유예(<code>stopGrace</code>)를 적을 수 있어요</li>
-              <li>5.5: 플러그인 관리의 <b>모음</b> 탭에서 관리자가 읽어 본 팩을 서명된 목록으로 보고 설치해요 (첫 공개 팩 3개: USB, 카메라 / 네트워크 / 저장 공간 점검). 처음 열 때 보내는 정보를 안내하고, 설치한 팩도 허용 창에서 명령을 읽고 허용해야 켜져요</li>
-              <li>5.6: 모음에서 받은 팩이 <b>철회</b>되면 앱이 자동으로 꺼요(하루 1번 확인, 끌 수 있어요). 모음에 <b>업데이트 있음</b> 표시와 <b>신고</b> 버튼, 누구나 PR로 팩을 제출할 수 있어요(자동 검사 + 관리자 심사)</li>
-              <li>6.0: 팩이 <b>권한</b>으로 파일 받기, 올리기와 터널을 쓸 수 있어요. 팩이 정한 폴더, 포트 안에서만, 내 PC 경로는 내가 고르고, 올리기와 터널은 확인 창 (공식 "파일 전송", "웹 터널" 베타, 기본 꺼짐)</li>
-              <li>6.1: 팩이 <b>이 PC의 시리얼 포트를 읽기만</b> 할 수 있어요. 포트는 실행할 때마다 내가 고르고, 장치로 아무것도 보내지 않아요. 일부 장치는 포트를 열 때 다시 시작해요 (공식 "UART 로그" 베타, 기본 꺼짐)</li>
+            <div class="shot-panel__meta"><h3>플러그인 (v5.0 ~ v6.1.3)</h3><span class="mono note">15 / 17</span></div>
+            <ul>
+              <li>JSON 팩에 명령·표·그래프·버튼·권한을 선언하면 화면이 생깁니다.</li>
+              <li>내 PC에서 임의 코드가 돌지 않으며, 외부 팩은 명령 전문을 허용해야 켜집니다.</li>
+              <li>서명된 모음 설치, 철회 팩 자동 끄기, SFTP·터널·시리얼 읽기 권한을 지원합니다.</li>
             </ul>
           </article>
           <article class="shot-panel" data-name="기기 관리">
             <img class="shot" loading="lazy" src="images/device-manage.png" width="1264" height="761" alt="기기 관리의 로그 보기 탭">
-            <h3>기기 관리</h3><ul>
-              <li>apt 업데이트, 디스크, 전원, 부팅, 로그 보기가 탭으로</li>
-              <li>서비스를 고르고 줄 수, 오류만 보기를 정해 journalctl을 읽어요</li>
-              <li>바꾸는 작업은 항상 확인창</li>
+            <div class="shot-panel__meta"><h3>기기 관리</h3><span class="mono note">16 / 17</span></div>
+            <ul>
+              <li>apt 업데이트, 디스크 정리, 전원·부팅, 로그 보기를 탭 4개로 정리했습니다.</li>
+              <li>서비스별 줄 수와 오류 필터를 지정해 <code>journalctl</code>을 읽습니다.</li>
+              <li>시스템 상태를 바꾸는 작업은 실행 명령을 확인 창에 그대로 보여 줍니다.</li>
             </ul>
           </article>
           <article class="shot-panel" data-name="AI 터미널 읽기 승인">
             <img class="shot" loading="lazy" src="images/ai-read.png" width="1264" height="761" alt="AI가 터미널 화면을 읽으려 할 때 뜨는 승인 창">
-            <h3>AI 터미널 읽기 승인</h3><ul>
-              <li>AI가 터미널 출력을 읽으려 하면 먼저 허용을 물어봐요</li>
-              <li>비밀번호, 토큰처럼 보이는 값은 가려서 전달</li>
-              <li>터미널만 읽고, 허용은 앱을 닫을 때까지만 유지</li>
+            <div class="shot-panel__meta"><h3>AI 터미널 읽기 승인</h3><span class="mono note">17 / 17</span></div>
+            <ul>
+              <li>AI가 터미널 출력을 읽으려 할 때 먼저 허용 여부를 묻습니다.</li>
+              <li>비밀번호나 토큰처럼 보이는 값은 자동으로 가려서 전달합니다.</li>
+              <li>허용은 현재 앱 세션이 닫힐 때까지만 유지됩니다.</li>
             </ul>
           </article>
         </div>
@@ -509,67 +1237,175 @@ figcaption { color: var(--color-muted); font-size: var(--text-sm); margin-top: v
   <section class="section section--band" id="features">
     <div class="container">
       <div class="head">
-        <h2>전체 기능</h2>
-        <p class="lead">필요한 건 다 들어 있어요. 모든 기능은 <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd> 명령 팔레트에서 바로 찾을 수 있어요.</p>
+        <span class="sec-index">04 / FEATURE INDEX</span>
+        <h2>전체 기능 도감</h2>
+        <p class="lead">모든 기능은 <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd> 명령 팔레트에서 바로 열 수 있습니다.</p>
       </div>
 
       <div class="group split">
-        <div><h3>매일 쓰는 기본</h3><p>터미널, 편집, 파일</p></div>
+        <div class="group__title"><h3>매일 쓰는 기본</h3><p>터미널 · 편집 · 파일 · 포트</p></div>
         <dl class="feat">
-          <div><dt>터미널</dt><dd>여러 탭, 분할, 터미널만 크게. 끊기면 자동 재연결하고 탭은 그대로.</dd></div>
-          <div><dt>원격 편집</dt><dd>VS Code와 같은 Monaco 편집기. 기기에 저장된 파일과 지금 내용을 나란히 비교하고, 기기에서 바뀐 파일은 비교한 뒤에 덮어써요. 다시 연결하면 열어 둔 탭이 돌아와요.</dd></div>
-          <div><dt>파일, 폴더 전송</dt><dd>내 PC ↔ 기기 끌어다 놓기, 폴더 통째 올리기와 내려받기, 동시 4개 전송.</dd></div>
-          <div><dt>분할 화면</dt><dd>연결을 최대 4개까지 한 화면에 나란히(좌우) 또는 바둑판으로.</dd></div>
-          <div><dt>빌드, 검색, Git</dt><dd>colcon, catkin_make 실행과 오류 줄에서 파일로 이동, 폴더 안 글자 찾기와 바꾸기(<kbd>Ctrl+Shift+F</kbd>), 탐색기에 Git 상태 표시.</dd></div>
-          <div><dt>터미널 검색, 로그 저장</dt><dd>스크롤백에서 글자 찾기(한글도 정확히), 터미널 내용을 파일로 저장. 문제 신고용 진단 정보도 비밀을 가려 저장해요.</dd></div>
-          <div><dt>설정 내보내기, 가져오기</dt><dd>호스트 목록, 스니펫, 테마를 파일 하나로. 비밀번호는 들어가지 않아요.</dd></div>
-          <div><dt>스니펫</dt><dd>자주 쓰는 명령은 저장해 두고 팔레트에서 바로 실행.</dd></div>
-          <div><dt>포트 포워딩</dt><dd>로컬, 원격, 동적(SOCKS5). Jupyter, TensorBoard 프리셋, 접속하면 자동 시작.</dd></div>
+          <div><dt>터미널</dt><dd>여러 탭, 화면 분할, 터미널 확대 보기. 연결이 끊겨도 탭을 유지한 채 자동 재연결합니다.</dd></div>
+          <div><dt>원격 편집 (Monaco)</dt><dd>기기에 서버를 깔지 않고 편집합니다. 기기 저장본과 diff 비교, 재연결 시 탭 복원을 지원합니다.</dd></div>
+          <div><dt>파일 · 폴더 전송</dt><dd>내 PC와 기기 사이 끌어다 놓기, 폴더 통째 올리기·받기, 동시 4개 전송.</dd></div>
+          <div><dt>다중 기기 분할 화면</dt><dd>연결을 최대 4개까지 한 창에 좌우 나열 또는 바둑판으로 배치합니다.</dd></div>
+          <div><dt>빌드 · 검색 · Git</dt><dd><code>colcon</code>·<code>catkin_make</code> 실행과 오류 줄 이동, 원격 파일 검색·바꾸기(<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F</kbd>), 탐색기 Git 상태 표시.</dd></div>
+          <div><dt>터미널 검색 · 로그 · 진단 저장</dt><dd>스크롤백 한글 검색과 로그 파일 저장. 문제 신고용 진단 정보는 비밀처럼 보이는 값을 가려 저장합니다.</dd></div>
+          <div><dt>스니펫 · 설정 백업</dt><dd>자주 쓰는 명령을 팔레트에 저장합니다. 호스트·스니펫·테마는 비밀번호를 빼고 파일 하나로 내보냅니다.</dd></div>
+          <div><dt>포트 포워딩</dt><dd>로컬, 원격, 동적(SOCKS5) 지원. Jupyter·TensorBoard 프리셋과 접속 시 자동 시작.</dd></div>
         </dl>
       </div>
 
       <div class="group split">
-        <div><h3>상태 확인, 관리</h3><p>모니터, 여러 기기</p></div>
+        <div class="group__title"><h3>상태 계측 · 기기 관리</h3><p>모니터 · 대시보드 · 서비스 · Docker</p></div>
         <dl class="feat">
-          <div><dt>시스템 모니터</dt><dd>코어별 CPU, GPU, 메모리, 온도, 전력, JetPack과 CUDA 버전. 전원 모드 전환, 절전, 재부팅, Wake-on-LAN. 라즈베리 파이 같은 일반 리눅스도 지원.</dd></div>
-          <div><dt>여러 기기 대시보드</dt><dd>저장한 기기마다 <abbr title="중앙 처리 장치">CPU</abbr>와 <abbr title="그래픽 처리 장치">GPU</abbr>, 메모리, 온도, 전력 카드를 한 화면에. 누르면 그 기기로 이동.</dd></div>
-          <div><dt>기록, 프로세스, AI 활동</dt><dd>최근 1시간 모니터 그래프와 CSV, 프로세스 종료, AI와 다른 SSH 접속이 한 일 기록.</dd></div>
-          <div><dt>서비스 (systemd)</dt><dd>서비스 시작, 정지, 재시작, journalctl 로그 실시간. sudo 비밀번호는 새 터미널에서 직접 입력.</dd></div>
-          <div><dt>기기 점검</dt><dd>온도, Wi-Fi 신호, 디스크 SMART, 실패한 서비스. 문제가 생기면 알림.</dd></div>
-          <div><dt>기기 관리</dt><dd>apt 업데이트, 디스크, 전원, 부팅, 로그 보기가 탭 4개로. 큰 폴더 보기와 미리보기 후 정리, 재부팅과 종료 예약. 명령은 확인창에 그대로 보여 줘요.</dd></div>
-          <div><dt>Docker</dt><dd>컨테이너, 이미지 목록, 시작, 정지, 재시작, 삭제, 로그 보기.</dd></div>
-          <div><dt>SSH 키 마법사</dt><dd>이 PC의 키를 만들어 기기에 등록하고, 비밀번호 없이 접속하도록 한 번에.</dd></div>
+          <div><dt>시스템 모니터</dt><dd>코어별 CPU, GPU, 메모리, 온도, 소비 전력, JetPack·CUDA 버전. 전원 모드 전환과 Wake-on-LAN을 지원하며 일반 리눅스도 동작합니다.</dd></div>
+          <div><dt>여러 기기 대시보드</dt><dd>저장한 기기의 CPU·GPU·메모리·온도·전력 카드를 한 화면에 모아 보고 클릭해 이동합니다.</dd></div>
+          <div><dt>모니터 기록 · 프로세스 · AI 활동</dt><dd>최근 1시간 계측 그래프와 CSV 내보내기, 프로세스 정렬·종료, AI 및 외부 SSH 활동 기록.</dd></div>
+          <div><dt>서비스 (systemd)</dt><dd>서비스 시작·정지·재시작, 실패한 서비스 필터, <code>journalctl</code> 실시간 로그.</dd></div>
+          <div><dt>기기 점검</dt><dd>온도, Wi-Fi 신호, 디스크 SMART, 실패한 서비스를 1분마다 읽기 전용으로 확인해 알립니다.</dd></div>
+          <div><dt>기기 관리 4탭</dt><dd>apt 업데이트, 큰 폴더 분석·디스크 정리, 전원·부팅 대상·예약 재부팅, 로그 보기를 확인 창과 함께 제공합니다.</dd></div>
+          <div><dt>Docker</dt><dd>컨테이너와 이미지 목록 확인, 시작·정지·재시작·삭제, 로그 보기.</dd></div>
+          <div><dt>SSH 키 마법사</dt><dd>PC의 SSH 키를 만들어 기기에 등록하고 비밀번호 없이 접속하도록 설정합니다.</dd></div>
         </dl>
       </div>
 
       <div class="group split">
-        <div><h3>로봇, 하드웨어</h3><p>ROS2, 시리얼, 카메라, 화면</p></div>
+        <div class="group__title"><h3>로봇 · 하드웨어</h3><p>ROS2 · 시리얼 · 카메라 · 화면</p></div>
         <dl class="feat">
-          <div><dt>ROS2 도구</dt><dd>토픽, 노드 목록과 info, echo와 hz 실시간, launch 바로 실행. 서비스 호출, 파라미터 읽기와 설정, bag 정보, 재생, 녹화.</dd></div>
-          <div><dt>시리얼 콘솔</dt><dd>SSH가 안 될 때의 비상구. 포트와 속도만 고르면 끝.</dd></div>
-          <div><dt>영상 입력 미리보기</dt><dd>기기의 USB 카메라 등 영상 장치를 장치, 해상도, fps를 골라 앱 안에서 실시간으로.</dd></div>
-          <div><dt>기기 화면 보기</dt><dd>VNC 데스크톱을 앱 안에서 바로(SSH 터널). VNC, RDP 뷰어 열기, rviz와 rqt 같은 X11 창은 PC의 X 서버로.</dd></div>
+          <div><dt>ROS2 도구</dt><dd>토픽·노드 조회, 실시간 echo·hz, launch 실행, 서비스 호출, 파라미터 설정, bag 재생·녹화.</dd></div>
+          <div><dt>시리얼 콘솔</dt><dd>SSH가 안 될 때 포트와 보율(Jetson 115200)만 골라 연결합니다. 케이블 재연결을 자동 감지합니다.</dd></div>
+          <div><dt>영상 입력 미리보기</dt><dd>USB 카메라 등 V4L2 장치를 해상도·fps별로 앱 안에서 실시간 미리봅니다.</dd></div>
+          <div><dt>기기 화면 보기</dt><dd>SSH 터널 기반 VNC 내장 뷰어(noVNC), 외부 VNC·RDP 실행, X11(<code>rviz2</code>·<code>rqt</code>) 포워딩.</dd></div>
         </dl>
       </div>
 
       <div class="group split">
-        <div><h3>AI, 편의</h3><p>MCP, 테마, 언어</p></div>
+        <div class="group__title"><h3>AI · 확장 · 환경</h3><p>MCP · 플러그인 · 테마 · 언어</p></div>
         <dl class="feat">
-          <div><dt>MCP 연결</dt><dd>Claude, Cursor, Codex 등 AI가 기기에서 명령 실행과 파일 편집. 연결되면 버튼에 불이 켜져요.</dd></div>
-          <div><dt>테마 17종</dt><dd>기본 다크, 라이트부터 네온, 마스코트 테마까지. 다시 시작 없이 바로 바뀌어요.</dd></div>
-          <div><dt>영어 화면</dt><dd>위쪽 언어 버튼으로 한국어 ↔ English.</dd></div>
-          <div><dt>업데이트 내용</dt><dd>업데이트하면 바뀐 점을 앱에서 바로 보여 줘요. 도움말 옆 버튼으로 다시 볼 수도 있어요.</dd></div>
-          <div style="grid-column: 1 / -1"><dt>플러그인 (5.0 ~ 6.1)</dt><dd>JSON 팩 파일에 명령, 표, 버튼, 확인창을 적으면 기능이 생겨요. 5.1부터 실시간 로그(journalctl -f 등)와 입력 칸, 5.2부터 시계열 그래프(온도, 메모리 등), 5.3부터 탐색기 배지(파일 옆 Git 상태 등), 5.4부터 ROS2 launch와 bag 팩(베타, 기본 꺼짐), 5.5부터 앱 안 <b>모음</b>(관리자가 읽어 본 팩, 서명된 목록), 5.6부터 모음 팩 <b>철회 자동 끄기</b>, <b>업데이트 표시</b>, <b>신고</b>, <b>커뮤니티 제출</b>도 돼요. 6.0부터 팩이 <b>권한</b>(파일 받기, 올리기, 터널)을 선언해 앱 기능을 쓸 수 있어요(폴더와 포트 범위 안에서만, 내 PC 경로는 내가 고르고, 올리기와 터널은 확인 창). 6.1부터 <b>이 PC의 시리얼 포트를 읽기만</b> 하는 권한도 있어요(포트는 내가 고르고, 장치로 보내지 않아요). 내 PC에서 코드는 실행되지 않고, 읽기로 증명된 명령만 묻지 않고 실행돼요. 만드는 법은 <a href="https://github.com/Dawnilove/JetDeck/tree/main/docs/plugins">plugins 문서</a>.</dd></div>
+          <div><dt>MCP 연결</dt><dd>Claude, Cursor, Codex CLI, Gemini CLI 등 AI가 기기에서 명령 실행, 파일 편집, 상태 조회를 수행합니다.</dd></div>
+          <div><dt>테마 17종 · 이중 언어</dt><dd>에센셜, 컬러 무드, 네온 사인, 마스코트 17종 즉시 전환과 한국어 ↔ English 화면 전환.</dd></div>
+          <div class="feat__wide"><dt>플러그인 팩 (v5.0 ~ v6.1.3)</dt><dd>JSON 팩 파일로 기기 명령, 표, 실시간 로그, 시계열 그래프, 탐색기 배지, 파일 전송·터널·시리얼 읽기 기능을 확장합니다. 자세한 구조와 서명된 모음은 아래 <a href="#plugins">플러그인 생태계</a>에서 확인하세요.</dd></div>
         </dl>
       </div>
     </div>
   </section>
 
-  <section class="section" id="mcp">
+  <section class="section" id="plugins">
+    <div class="container">
+      <div class="head">
+        <span class="sec-index">05 / PLUGIN ECOSYSTEM · v5.0 — v6.1.3</span>
+        <h2>선언형 JSON 플러그인 팩과 서명된 모음</h2>
+        <p class="lead">내 PC에서 임의 코드를 실행하지 않습니다. JSON 팩에 명령과 권한을 선언하면 앱이 서명과 위험도를 검증하고, 사용자가 허용한 범위 안에서만 동작합니다.</p>
+      </div>
+
+      <div class="diagram-box">
+        <div class="diagram-box__head">
+          <span>FIG 02 · PACK VERIFICATION &amp; PERMISSION PIPELINE (v6.1.3)</span>
+          <span>NO LOCAL SCRIPT EXECUTION</span>
+        </div>
+        <svg class="diagram-svg" viewBox="0 0 960 176" role="img" aria-label="플러그인 팩 검증 흐름: JSON 팩 정의, Ed25519 서명과 지문 검사, 사용자 허용 창, 권한 범위 내 실행">
+          <defs>
+            <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 1 1 L 9 5 L 1 9 z" fill="var(--color-accent)"/>
+            </marker>
+          </defs>
+          <!-- 4단계 박스 -->
+          <g fill="var(--color-paper-2)" stroke="var(--color-rule-strong)" stroke-width="1">
+            <rect x="8" y="20" width="204" height="136" rx="6"/>
+            <rect x="254" y="20" width="204" height="136" rx="6"/>
+            <rect x="500" y="20" width="204" height="136" rx="6" stroke="var(--color-accent)" stroke-width="1.5"/>
+            <rect x="746" y="20" width="206" height="136" rx="6"/>
+          </g>
+          <!-- 연결 화살표 -->
+          <g stroke="var(--color-accent)" stroke-width="1.5" fill="none" marker-end="url(#arrow)">
+            <line x1="212" y1="88" x2="250" y2="88"/>
+            <line x1="458" y1="88" x2="496" y2="88"/>
+            <line x1="704" y1="88" x2="742" y2="88"/>
+          </g>
+          <!-- 텍스트 -->
+          <g font-family="'Nanum Gothic Coding', monospace" font-size="11" fill="var(--color-accent)" font-weight="700">
+            <text x="24" y="44">01 / PACK SPEC</text>
+            <text x="270" y="44">02 / VERIFY</text>
+            <text x="516" y="44">03 / ALLOW GATE</text>
+            <text x="762" y="44">04 / SCOPED RUN</text>
+          </g>
+          <g font-family="'Pretendard', sans-serif" font-size="14" fill="var(--color-ink)" font-weight="700">
+            <text x="24" y="68">JSON 팩 파일</text>
+            <text x="270" y="68">서명 · 지문 검사</text>
+            <text x="516" y="68">사용자 허용 창</text>
+            <text x="762" y="68">제한된 권한 실행</text>
+          </g>
+          <g font-family="'Pretendard', sans-serif" font-size="12" fill="var(--color-ink-2)">
+            <text x="24" y="94">명령 · 표 · 그래프 · 배지</text>
+            <text x="24" y="114">sftp · tunnel · serial.read</text>
+            <text x="24" y="136" fill="var(--color-muted)">PC 실행 코드 없음</text>
+
+            <text x="270" y="94">Ed25519 모음 서명 확인</text>
+            <text x="270" y="114">SHA-256 지문 · 철회 감시</text>
+            <text x="270" y="136" fill="var(--color-muted)">파일 변경 시 재허용 요구</text>
+
+            <text x="516" y="94">명령 전문 · 위험도 표시</text>
+            <text x="516" y="114">폴더 · 포트 · 보율 범위 확인</text>
+            <text x="516" y="136" fill="var(--color-muted)">읽기 검증 외 모두 수동 승인</text>
+
+            <text x="762" y="94">SSH 읽기 · SFTP 상한(2001)</text>
+            <text x="762" y="114">127.0.0.1 임시 터널</text>
+            <text x="762" y="136" fill="var(--color-muted)">시리얼 읽기 전용(쓰기 없음)</text>
+          </g>
+        </svg>
+      </div>
+
+      <div class="split">
+        <div>
+          <h3>버전별 확장 흐름</h3>
+          <p class="note" style="margin-top: var(--space-xs)">5.0부터 6.1.3까지 단계적으로 기능과 보안 경계를 보강했습니다.</p>
+          <div class="inline-actions">
+            <a class="btn btn--primary" href="packs/">서명된 모음 보기 (packs/)</a>
+            <a class="btn" href="https://github.com/DotoriLab/JetDeck/tree/main/docs/plugins">팩 제작 · 권한 문서</a>
+          </div>
+        </div>
+        <ul class="rows">
+          <li><b>5.0 — 5.4 기본 · UI 확장</b><p>명령·표·버튼(5.0), 실시간 로그·입력 폼(5.1), 시계열 센서 그래프(5.2), 탐색기 배지(5.3), ROS2 launch·bag 베타 팩과 <code>stopGrace</code>(5.4).</p></li>
+          <li><b>5.5 — 5.6 서명된 모음</b><p>앱 안 <b>모음</b> 탭에서 관리자가 검토한 팩을 Ed25519 서명으로 검증해 설치합니다. 철회 팩 자동 끄기, 업데이트 표시, 신고, PR 제출을 지원합니다.</p></li>
+          <li><b>6.0 SFTP · 터널 권한</b><p>팩이 지정한 폴더(<code>root</code>)·포트 안에서만 파일 보기·받기·올리기(<code>sftp.read</code>, <code>sftp.write</code>)와 <code>127.0.0.1</code> 터널(<code>tunnel</code>)을 엽니다. 내 PC 경로는 항상 사용자가 직접 고릅니다.</p></li>
+          <li><b>6.1 — 6.1.3 시리얼 읽기 · 보안 마감</b><p><code>serial.read</code> 권한으로 이 PC의 시리얼 포트를 읽기 전용으로 엽니다(공식 베타 <code>uart-log</code>, 실행 시마다 포트 선택, 일부 보드는 열 때 재시작 주의). 6.1.1~6.1.3에서 보드 교체 감지, 속임 글자 차단, 터널 정리, 폴더 목록 2001개·10초 상한을 마감했습니다.</p></li>
+        </ul>
+      </div>
+
+      <div style="margin-top: var(--space-xl)">
+        <h3>서명된 모음 공개 팩 (packs/)</h3>
+        <p class="note" style="margin-top: 4px">JetDeck → 환경 설정 → 플러그인 관리 → <b>모음</b> 탭에서 서명과 파일 지문을 검증한 뒤 설치합니다.</p>
+        <div class="pack-grid">
+          <article class="pack-card">
+            <span class="pack-card__id">usb-camera-check · v1.0.0</span>
+            <h3>USB · 카메라 점검</h3>
+            <p>기기에 연결된 USB 장치와 V4L2 카메라 목록을 읽기 전용으로 확인합니다.</p>
+            <div class="pack-card__meta">읽기 5 · 변경 0 · 위험 0 · JetDeck 5.5.0+</div>
+          </article>
+          <article class="pack-card">
+            <span class="pack-card__id">network-check · v1.0.0</span>
+            <h3>네트워크 점검</h3>
+            <p>IP 주소, 라우팅 경로, DNS 설정, 열린 포트를 읽기 전용으로 점검합니다.</p>
+            <div class="pack-card__meta">읽기 5 · 변경 0 · 위험 0 · JetDeck 5.5.0+</div>
+          </article>
+          <article class="pack-card">
+            <span class="pack-card__id">storage-check · v1.0.0</span>
+            <h3>저장 공간 점검</h3>
+            <p>디스크 사용량, 마운트 상태, 메모리 현황을 읽기 전용으로 확인합니다.</p>
+            <div class="pack-card__meta">읽기 5 · 변경 0 · 위험 0 · JetDeck 5.5.0+</div>
+          </article>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--band" id="mcp">
     <div class="container split">
       <div class="head">
+        <span class="sec-index">06 / AI · MCP BRIDGE</span>
         <h2>AI에 연결하기 (MCP)</h2>
-        <p class="lead">"보드 온도 확인해 줘"라고 말하세요. MCP를 지원하는 AI(Claude, Cursor, VS Code, Codex CLI, Gemini CLI 등)에게 말하면 JetDeck을 통해 기기에서 바로 실행해요.</p>
+        <p class="lead">Claude, Cursor, VS Code, Codex CLI, Gemini CLI 등 MCP 클라이언트가 JetDeck을 통해 기기에서 직접 명령을 실행하고 파일을 고칩니다.</p>
       </div>
       <div>
         <div class="prompts">
@@ -577,38 +1413,42 @@ figcaption { color: var(--color-muted); font-size: var(--text-sm); margin-top: v
           <p>~/ros2_ws 빌드하고 오류 고쳐 줘</p>
         </div>
         <ol class="steps">
-          <li>연결 관리 화면 위쪽 <b>MCP 연결</b> 버튼을 눌러요. 연결된 AI가 있으면 버튼 옆에 <b>초록 불</b>이 켜져요.</li>
-          <li>위쪽 탭에서 <b>쓰는 AI를 고르면</b> 맞는 설정이 나와요. 복사해서 붙여 넣고(또는 명령을 한 번 실행하고) 그 프로그램을 다시 켜요.</li>
-          <li>AI에게 <b>평소처럼 말하면</b> 끝. 그 밖의 MCP 프로그램은 실행 명령만 알려 줘요.</li>
+          <li>연결 관리 화면 위쪽 <b>MCP 연결</b> 버튼을 누릅니다. 연결된 AI가 있으면 초록 불이 켜집니다.</li>
+          <li>사용하는 AI 탭을 고르고 안내된 설정을 복사해 적용한 뒤 그 프로그램을 다시 켭니다.</li>
+          <li>AI에게 평소처럼 작업 지시를 내리면 연결된 기기에서 바로 실행됩니다.</li>
         </ol>
-        <div class="callout"><code>rm</code>, <code>sudo</code>, <code>reboot</code>, <code>kill</code>, <code>dd</code>, <code>apt</code>, <code>systemctl</code>, <code>&gt;</code>로 덮어쓰기 같은 명령은 JetDeck 화면에서 <b>허용</b>을 눌러야 실행돼요. JetDeck은 이 PC 안(127.0.0.1)에서 비밀 토큰을 가진 요청만 받아요.</div>
-        <details>
-          <summary>AI가 쓸 수 있는 도구 보기</summary>
-          <div class="table"><table>
-            <thead><tr><th scope="col">도구</th><th scope="col">하는 일</th></tr></thead>
-            <tbody>
-              <tr><td><code>list_hosts</code>, <code>connect</code></td><td class="wrap">저장된 기기 목록과 연결 (JetDeck에 탭이 열림)</td></tr>
-              <tr><td><code>run_command</code></td><td class="wrap">명령 실행 후 출력과 종료 코드</td></tr>
-              <tr><td><code>read_file</code>, <code>write_file</code>, <code>list_dir</code></td><td class="wrap">파일 읽기, 쓰기, 폴더 목록</td></tr>
-              <tr><td><code>get_status</code></td><td class="wrap">CPU, GPU, 메모리, 온도, 전력, 전원 모드, ROS 버전</td></tr>
-            </tbody>
-          </table></div>
+        <div class="callout"><code>rm</code>, <code>sudo</code>, <code>reboot</code>, <code>kill</code>, <code>dd</code>, <code>apt</code>, <code>systemctl</code>, <code>&gt;</code> 덮어쓰기 등 위험한 명령은 JetDeck 화면에서 <b>허용</b>을 눌러야 실행됩니다. 로컬 루프백(<code>127.0.0.1</code>)과 비밀 토큰으로만 요청을 받습니다.</div>
+        <details style="margin-top: var(--space-md)">
+          <summary>AI가 호출할 수 있는 MCP 도구 보기 (8개)</summary>
+          <div class="table">
+            <table>
+              <thead><tr><th scope="col">도구</th><th scope="col">기능</th></tr></thead>
+              <tbody>
+                <tr><td><code>list_hosts</code>, <code>connect</code></td><td class="wrap">저장된 기기 목록 조회 및 연결(작업 공간 탭 열기)</td></tr>
+                <tr><td><code>run_command</code></td><td class="wrap">원격 셸 명령 실행 후 출력과 종료 코드 반환</td></tr>
+                <tr><td><code>read_file</code>, <code>write_file</code>, <code>list_dir</code></td><td class="wrap">UTF-8 파일 읽기·원자적 쓰기·폴더 목록 조회</td></tr>
+                <tr><td><code>read_terminal</code></td><td class="wrap">열린 터미널 출력 읽기(최초 승인 필요, 비밀 값 자동 가림)</td></tr>
+                <tr><td><code>get_status</code></td><td class="wrap">CPU 코어, GPU, 메모리, 온도, 전력, 전원 모드, ROS·Python 버전 조회</td></tr>
+              </tbody>
+            </table>
+          </div>
         </details>
       </div>
     </div>
   </section>
 
-  <section class="section section--band" id="themes">
+  <section class="section" id="themes">
     <div class="container">
       <div class="head">
+        <span class="sec-index">07 / THEMES</span>
         <h2>테마 17종</h2>
-        <p class="lead">오래 보는 화면, 취향대로. 연결 관리 화면 오른쪽 위 <b>테마</b> 메뉴에서 바로 바뀌어요. 모든 테마는 글자와 터미널 색 대비 4.5:1 이상, 터미널과 편집기는 항상 불투명해요.</p>
+        <p class="lead">연결 관리 화면 오른쪽 위 <b>테마</b> 메뉴에서 재시작 없이 바꿉니다. 모든 테마는 글자·터미널 명암비 4.5:1 이상을 지키며 편집기와 터미널은 항상 불투명합니다.</p>
       </div>
       <ul class="rows">
-        <li><b>에센셜</b><p>매일 쓰는 기본 4종</p></li>
-        <li><b>컬러 무드</b><p>노을, 숲, 바다, 종이, 레트로 등 분위기 7종</p></li>
-        <li><b>네온 사인</b><p>그라데이션 배경과 유리 패널, 연결 중일 때만 창 테두리가 빛나요</p></li>
-        <li><b>마스코트</b><p>모모, 볼트, 두두가 연결 상태에 따라 표정을 바꾸고 한마디씩 해요</p></li>
+        <li><b>에센셜 (4종)</b><p>기본 다크(라임), 라이트(올리브), 다크(모노 블랙), 솜사탕(파스텔).</p></li>
+        <li><b>컬러 무드 (7종)</b><p>노을, 숲, 딥 오션, 종이, 레트로 CRT, 라벤더, 고대비.</p></li>
+        <li><b>네온 사인 (3종)</b><p>그라데이션 배경과 유리 패널, 기기에 연결됐을 때만 창 테두리가 점등합니다.</p></li>
+        <li><b>마스코트 (3종)</b><p>모모, 볼트, 두두가 연결 상태에 맞춰 표정과 짧은 안내를 바꿉니다.</p></li>
       </ul>
       <div class="themes">
         <figure><img loading="lazy" src="images/theme-limited-bloom.jpg" alt="모모의 꽃잎 공방"><figcaption>모모의 꽃잎 공방</figcaption></figure>
@@ -619,7 +1459,7 @@ figcaption { color: var(--color-muted); font-size: var(--text-sm); margin-top: v
         <figure><img loading="lazy" src="images/theme-neon-overdrive.jpg" alt="네온 마젠타"><figcaption>네온 마젠타</figcaption></figure>
       </div>
       <details>
-        <summary>나머지 11종 보기 (에센셜 4, 컬러 무드 7)</summary>
+        <summary>나머지 11종 보기 (에센셜 4 · 컬러 무드 7)</summary>
         <div class="themes">
           <figure><img loading="lazy" src="images/theme-lime-dark.jpg" alt="기본 다크 (라임)"><figcaption>기본 다크 (라임)</figcaption></figure>
           <figure><img loading="lazy" src="images/theme-light-olive.jpg" alt="라이트 (베이지, 올리브)"><figcaption>라이트 (베이지, 올리브)</figcaption></figure>
@@ -635,293 +1475,446 @@ figcaption { color: var(--color-muted); font-size: var(--text-sm); margin-top: v
         </div>
       </details>
       <details>
-        <summary>나만의 테마 만들기</summary>
-        <p>테마 폴더에 JSON 파일을 넣고 앱을 다시 켜면 메뉴에 추가돼요. 같은 <code>id</code>면 기본 테마를 덮어써요.</p>
-        <ul><li>Windows: <code>%APPDATA%\nanoterm\themes\</code></li><li>Linux: <code>~/.config/nanoterm/themes/</code></li></ul>
-        <p class="note">기본 테마와 같은 형식(<code>id</code>, <code>label</code>, <code>kind</code>, <code>ui</code>, <code>status</code>, <code>terminal.theme</code>, <code>editor</code>, <code>font</code>)을 따르면 돼요. 네온 효과(<code>ui.backgroundCss</code>, <code>effects</code>)와 마스코트(<code>mascot</code>)도 같은 방식으로 정의해요.</p>
+        <summary>사용자 테마 JSON 추가하기</summary>
+        <p>아래 테마 폴더에 JSON 파일을 넣고 앱을 다시 켜면 메뉴에 나타납니다. 같은 <code>id</code>를 쓰면 기본 테마를 덮어씁니다.</p>
+        <ul style="margin-top: var(--space-xs)">
+          <li>Windows: <code>%APPDATA%\nanoterm\themes\</code></li>
+          <li>Linux: <code>~/.config/nanoterm/themes/</code></li>
+        </ul>
+        <p class="note" style="margin-top: var(--space-xs)">기본 테마 형식(<code>id</code>, <code>label</code>, <code>kind</code>, <code>ui</code>, <code>status</code>, <code>terminal.theme</code>, <code>editor</code>, <code>font</code>)을 따릅니다.</p>
       </details>
     </div>
   </section>
 
-  <section class="section" id="security">
+  <section class="section section--band" id="security">
     <div class="container split">
-      <div class="head"><h2>데이터와 보안</h2><p class="lead">안심하고 쓰세요.</p></div>
+      <div class="head">
+        <span class="sec-index">08 / SECURITY</span>
+        <h2>데이터와 보안</h2>
+        <p class="lead">자격 증명은 이 PC 밖으로 나가지 않습니다.</p>
+      </div>
       <div>
         <ul class="rows">
-          <li><b>비밀번호는 이 PC에만</b><p>OS 암호화로 저장해요 (Windows: DPAPI, Linux: 키링). 다른 PC로 복사해도 못 풀어요.</p></li>
-          <li><b>호스트 키 확인</b><p>처음 접속 때 확인하고, 바뀌면 경고해요. <code>~/.ssh/known_hosts</code>도 함께 읽어요 (쓰지 않음).</p></li>
-          <li><b>밖으로 보내는 건 두 가지뿐</b><p><b>기기와의 SSH 연결</b>과 <b>업데이트 확인(GitHub Releases)</b>.</p></li>
+          <li><b>OS 암호화 저장</b><p>비밀번호는 OS 키 저장소(Windows DPAPI, Linux 키링)로 암호화해 보관합니다. 다른 PC로 파일을 옮겨도 복호화할 수 없습니다.</p></li>
+          <li><b>호스트 키 검증</b><p>최초 접속 시 지문을 확인하고 변경되면 경고합니다. <code>~/.ssh/known_hosts</code>도 함께 참조합니다(수정하지 않음).</p></li>
+          <li><b>최소 외부 통신</b><p>외부로 나가는 통신은 기기 SSH 연결, GitHub Releases 업데이트 확인, 그리고 모음 사용 시 서명된 팩 목록·철회 확인뿐입니다.</p></li>
         </ul>
-        <p class="note" style="margin-top: var(--space-md)">저장 위치: Windows <code>%APPDATA%\nanoterm\</code>, Linux <code>~/.config/nanoterm/</code></p>
+        <p class="note" style="margin-top: var(--space-md)">로컬 설정 위치: Windows <code>%APPDATA%\nanoterm\</code> · Linux <code>~/.config/nanoterm/</code></p>
       </div>
     </div>
   </section>
 
-  <section class="section section--band" id="install">
+  <section class="section" id="install">
     <div class="container">
       <div class="head">
-        <h2>내 컴퓨터에 맞는 걸 받으세요</h2>
-        <p class="lead">Device 쪽 준비물은 <b>SSH 서버</b> 하나뿐이에요 (JetPack 기본 상태 그대로 OK).</p>
-        <p><b>지원 기기:</b> <b>NVIDIA Jetson</b>은 전체 기능(<code>tegrastats</code> 모니터, 전원 모드, JetPack과 CUDA 버전), <b>라즈베리 파이, 우분투 등 일반 리눅스</b>는 터미널, 편집, 파일 전송, 포트 포워딩, 모니터(CPU, 메모리, 온도)를 쓸 수 있어요.</p>
+        <span class="sec-index">09 / DOWNLOAD · v6.1.3</span>
+        <h2>내 운영체제에 맞는 패키지 받기</h2>
+        <p class="lead">기기 쪽 준비물은 <b>SSH 서버</b> 하나뿐입니다(JetPack 기본 상태 지원).</p>
+        <p class="note"><b>지원 기기:</b> NVIDIA Jetson은 전체 기능(<code>tegrastats</code>, 전원 모드, JetPack·CUDA 버전), 라즈베리 파이·우분투 등 일반 리눅스는 터미널·편집·파일 전송·포트 포워딩·모니터(CPU·메모리·온도)를 지원합니다.</p>
       </div>
       <ul class="rows os">
-        <li><b>Windows 10 / 11</b>
-          <p>설치 파일을 받아 실행하세요. 설치 없이 쓰려면 포터블. 새 버전이 나오면 앱이 알아서 받아 두고 알려 줘요.</p>
-          <div class="os__dl"><a class="btn btn--primary" data-dl="win" href="https://github.com/Dawnilove/JetDeck/releases/latest">설치 파일 받기</a>
-          <a class="btn" data-dl="portable" href="https://github.com/Dawnilove/JetDeck/releases/latest">포터블 받기</a></div></li>
-        <li><b>Linux (x64)</b>
-          <div><p>PC용 AppImage. 받아서 실행 권한만 주면 돼요.</p>
-          <pre>chmod +x JetDeck-*-x86_64.AppImage &amp;&amp; ./JetDeck-*-x86_64.AppImage</pre></div>
-          <div class="os__dl"><a class="btn" data-dl="linux" href="https://github.com/Dawnilove/JetDeck/releases/latest">AppImage 받기</a></div></li>
-        <li><b>Linux arm64 (젯슨 본체)</b>
-          <div><p>젯슨에서 직접 쓸 때만 받으세요. PC에서 젯슨에 접속한다면 PC용을 받으면 돼요.</p>
-          <pre>chmod +x JetDeck-*-arm64.AppImage &amp;&amp; ./JetDeck-*-arm64.AppImage</pre></div>
-          <div class="os__dl"><a class="btn" data-dl="linux-arm" href="https://github.com/Dawnilove/JetDeck/releases/latest">arm64 받기</a></div></li>
+        <li>
+          <b>Windows 10 / 11</b>
+          <div>
+            <p>설치판(<code>JetDeck-Setup-6.1.3.exe</code>)은 자동 업데이트를 지원합니다. 설치 없이 바로 쓰려면 포터블(<code>JetDeck-6.1.3-portable.exe</code>)을 선택하세요.</p>
+          </div>
+          <div class="os__dl">
+            <a class="btn btn--primary" data-dl="win" href="https://github.com/DotoriLab/JetDeck/releases/latest">설치 파일 받기</a>
+            <a class="btn" data-dl="portable" href="https://github.com/DotoriLab/JetDeck/releases/latest">포터블 받기</a>
+          </div>
+        </li>
+        <li>
+          <b>Linux (x64)</b>
+          <div>
+            <p>PC용 AppImage(<code>JetDeck-6.1.3-x86_64.AppImage</code>). 실행 권한을 준 뒤 실행합니다.</p>
+            <pre>chmod +x JetDeck-*-x86_64.AppImage &amp;&amp; ./JetDeck-*-x86_64.AppImage</pre>
+          </div>
+          <div class="os__dl">
+            <a class="btn" data-dl="linux" href="https://github.com/DotoriLab/JetDeck/releases/latest">x64 AppImage</a>
+          </div>
+        </li>
+        <li>
+          <b>Linux arm64 (Jetson 본체)</b>
+          <div>
+            <p>젯슨 본체에서 직접 실행할 때 받습니다(<code>JetDeck-6.1.3-arm64.AppImage</code>). PC에서 원격 접속할 때는 PC용을 받으세요.</p>
+            <pre>chmod +x JetDeck-*-arm64.AppImage &amp;&amp; ./JetDeck-*-arm64.AppImage</pre>
+          </div>
+          <div class="os__dl">
+            <a class="btn" data-dl="linux-arm" href="https://github.com/DotoriLab/JetDeck/releases/latest">arm64 AppImage</a>
+          </div>
+        </li>
       </ul>
-      <div class="callout"><b>"Windows의 PC 보호"</b> 창이 뜨면 <b>추가 정보 → 실행</b>을 누르세요. 아직 코드 서명 인증서가 없어서 나오는 안내예요.</div>
-      <details>
-        <summary>Linux에서 안 열릴 때</summary>
+      <div class="callout"><b>"Windows의 PC 보호"</b> 안내가 뜨면 <b>추가 정보 → 실행</b>을 선택하세요. 코드 서명 인증서가 없는 오픈소스 빌드에서 표시되는 기본 안내입니다.</div>
+      <details style="margin-top: var(--space-md)">
+        <summary>Linux에서 AppImage가 열리지 않을 때</summary>
         <ul class="note">
           <li>FUSE 2 설치: <code>sudo apt install libfuse2</code> (Ubuntu 24.04는 <code>libfuse2t64</code>)</li>
-          <li>비밀번호 저장에는 키링(GNOME Keyring 등)이 필요해요. 키링이 없으면 비밀번호를 저장하지 않으니 SSH 키를 쓰세요.</li>
+          <li>비밀번호 저장에는 GNOME Keyring 등 키링이 필요합니다. 키링이 없다면 SSH 키 인증을 사용하세요.</li>
         </ul>
       </details>
     </div>
   </section>
 
-  <section class="section" id="start">
+  <section class="section section--band" id="start">
     <div class="container split">
-      <div class="head"><h2>세 단계면 연결돼요</h2><p class="lead">3분 시작.</p></div>
+      <div class="head">
+        <span class="sec-index">10 / QUICK START</span>
+        <h2>세 단계면 연결됩니다</h2>
+        <p class="lead">설치 후 첫 접속까지 3분.</p>
+      </div>
       <div>
         <ol class="steps">
-          <li><b>새 연결</b>에 기기 IP, 사용자 이름, 비밀번호를 넣고 <b>저장 후 연결</b>
-            <ul><li>USB 케이블로 직접 연결했다면 <code>192.168.55.1</code></li><li>IP를 모르면 오른쪽 <b>주변 Device 찾기</b></li></ul></li>
-          <li>처음 접속 때 뜨는 <b>호스트 키 확인</b>에서 지문을 보고 <b>신뢰하고 연결</b></li>
-          <li>왼쪽에서 파일 열기, 아래에서 명령 실행, 오른쪽에서 상태 확인. 모든 기능은 <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd></li>
+          <li><b>새 연결</b>에 기기 IP, 사용자 이름, 비밀번호(또는 SSH 키)를 넣고 <b>저장 후 연결</b>을 누릅니다.
+            <ul style="margin-top: 6px">
+              <li>USB 장치 모드로 직접 연결했다면 기본 주소는 <code>192.168.55.1</code>입니다.</li>
+              <li>IP를 모르면 오른쪽 <b>주변 Device 찾기</b>를 사용하세요.</li>
+            </ul>
+          </li>
+          <li>최초 접속 시 뜨는 <b>호스트 키 확인</b>에서 지문을 대조하고 <b>신뢰하고 연결</b>을 누릅니다.</li>
+          <li>왼쪽에서 파일을 열고, 아래에서 명령을 실행하며, 오른쪽에서 상태를 확인합니다. 명령 팔레트는 <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd>입니다.</li>
         </ol>
 
-        <h3 style="margin: var(--space-2xl) 0 var(--space-md)">기능별 사용법</h3>
+        <h3 style="margin: var(--space-xl) 0 var(--space-sm)">기능별 안내</h3>
         <details>
           <summary>ROS2 도구</summary>
-          <p>왼쪽 활동 바의 <b>ROS2</b> 버튼. 기기의 <code>ros2</code> 명령을 SSH로 실행해 보여 줘요.</p>
-          <ul>
-            <li><b>토픽:</b> 발행, 구독 노드, 메시지 보기(echo), 주기 측정(hz). 멈추거나 화면을 닫으면 기기 쪽 명령도 끝나요.</li>
-            <li><b>노드:</b> 연결된 토픽과 서비스</li>
-            <li><b>launch:</b> 내 워크스페이스와 설치된 패키지의 launch 파일을 찾아, 확인 후 새 터미널 탭에서 <code>ros2 launch</code></li>
+          <p>왼쪽 활동 바의 <b>ROS2</b> 버튼으로 엽니다. 기기의 <code>ros2</code> 명령을 SSH로 실행해 결과를 표시합니다.</p>
+          <ul style="margin-top: var(--space-xs)">
+            <li><b>토픽:</b> 발행·구독 노드, 메시지 보기(echo), 주기 측정(hz). 화면을 닫으면 기기 명령도 종료합니다.</li>
+            <li><b>노드 · 서비스 · 파라미터 · bag:</b> 노드 연결 확인, 서비스 호출, 파라미터 설정, bag 재생·녹화.</li>
+            <li><b>launch:</b> 워크스페이스와 설치 패키지의 launch 파일을 찾아 확인 후 새 터미널 탭에서 실행합니다.</li>
           </ul>
-          <p class="note">ROS 환경은 기기 <code>~/.bashrc</code>의 <code>source /opt/ros/&lt;배포판&gt;/setup.bash</code>를 따라요.</p>
+          <p class="note" style="margin-top: var(--space-xs)">ROS 환경은 기기 <code>~/.bashrc</code>의 <code>source /opt/ros/&lt;배포판&gt;/setup.bash</code>를 따릅니다.</p>
         </details>
         <details>
           <summary>시리얼 콘솔</summary>
           <ol>
-            <li>젯슨 USB(장치 모드)를 PC에 꽂거나, USB-TTL 어댑터를 디버그 UART에 연결</li>
-            <li><b>새 연결 → 시리얼</b>에서 포트와 속도(젯슨 기본 <b>115200</b>) 고르고 <b>저장 후 연결</b></li>
-            <li>케이블이 빠졌다 다시 꽂히면 자동으로 다시 연결해요.</li>
+            <li>젯슨 USB(장치 모드)를 PC에 연결하거나 USB-TTL 어댑터를 디버그 UART에 연결합니다.</li>
+            <li><b>새 연결 → 시리얼</b>에서 포트와 보율(젯슨 기본 <b>115200</b>)을 고르고 <b>저장 후 연결</b>을 누릅니다.</li>
+            <li>케이블이 분리됐다 다시 연결되면 자동으로 재연결합니다.</li>
           </ol>
-          <p class="note">Linux에서 "접근 권한이 없어요"가 뜨면 <code>sudo usermod -aG dialout $USER</code> 후 다시 로그인.</p>
+          <p class="note" style="margin-top: var(--space-xs)">Linux 권한 오류가 나면 <code>sudo usermod -aG dialout $USER</code> 후 다시 로그인하세요.</p>
         </details>
         <details>
-          <summary>기기 화면, X11, 카메라, 언어</summary>
+          <summary>기기 화면 · X11 · 카메라 · 언어</summary>
           <ul>
-            <li><b>기기 화면 보기:</b> 기기에 VNC 서버가 켜져 있어야 해요(없으면 앱이 켜는 방법을 안내). 연결 설정의 원격 화면 종류를 VNC로 두고 작업 공간의 <b>원격 화면</b>을 누르면 앱 안에서 열려요.</li>
-            <li><b>X11 화면:</b> 연결 설정에서 "X11 화면"을 켜고 PC에서 X 서버(<code>winget install marha.VcXsrv</code>, XLaunch에서 <i>Disable access control</i>)를 실행한 뒤 터미널에서 <code>rviz2</code> 등을 실행하면 PC 창으로 떠요.</li>
-            <li><b>영상 입력:</b> 활동 버튼의 <b>카메라</b>에서 장치, 해상도, fps를 고르고 시작. 기기에 <code>v4l2-ctl</code>과 <code>gst-launch-1.0</code>이 있어야 해요.</li>
-            <li><b>언어:</b> 위쪽 언어 버튼. 바꾸면 화면을 다시 불러와서 열린 연결이 닫혀요(바꾸기 전에 확인).</li>
+            <li><b>기기 화면 보기:</b> 기기에 VNC 서버가 켜져 있어야 합니다(없으면 설정 안내 표시). 원격 화면 종류를 VNC로 두고 <b>원격 화면</b>을 누르면 앱 안에서 열립니다.</li>
+            <li><b>X11 화면:</b> 연결 설정에서 X11 화면을 켜고 PC에 X 서버(<code>winget install marha.VcXsrv</code>, <i>Disable access control</i>)를 띄운 뒤 터미널에서 <code>rviz2</code> 등을 실행합니다.</li>
+            <li><b>영상 입력:</b> 활동 바의 <b>카메라</b>에서 장치·해상도·fps를 선택합니다. 기기에 <code>v4l2-ctl</code>과 <code>gst-launch-1.0</code>이 필요합니다.</li>
+            <li><b>언어:</b> 상단 언어 버튼으로 한국어 ↔ English 전환(전환 시 화면을 다시 불러오므로 확인 창 표시).</li>
           </ul>
         </details>
         <details>
-          <summary>단축키</summary>
-          <div class="table"><table>
-            <tbody>
-              <tr><td><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd></td><td class="wrap">명령 팔레트 (모든 기능)</td></tr>
-              <tr><td><kbd>Ctrl</kbd>+<kbd>P</kbd></td><td class="wrap">파일 이름으로 열기</td></tr>
-              <tr><td><kbd>Ctrl</kbd>+<kbd>S</kbd></td><td class="wrap">저장</td></tr>
-              <tr><td><kbd>Ctrl</kbd>+<kbd>`</kbd></td><td class="wrap">터미널 패널 접기/펴기</td></tr>
-              <tr><td><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>`</kbd></td><td class="wrap">새 터미널</td></tr>
-              <tr><td><kbd>Ctrl</kbd>+<kbd>C</kbd> / <kbd>V</kbd> (터미널)</td><td class="wrap">선택이 있으면 복사, 없으면 중단(^C) / 붙여넣기</td></tr>
-              <tr><td><kbd>Esc</kbd></td><td class="wrap">ROS2, 파일 전송, 포워딩 화면 닫기</td></tr>
-            </tbody>
-          </table></div>
+          <summary>주요 단축키</summary>
+          <div class="table">
+            <table>
+              <tbody>
+                <tr><td><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd></td><td class="wrap">명령 팔레트 (모든 기능)</td></tr>
+                <tr><td><kbd>Ctrl</kbd>+<kbd>P</kbd></td><td class="wrap">파일 이름으로 열기</td></tr>
+                <tr><td><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F</kbd></td><td class="wrap">원격 폴더 검색 · 바꾸기</td></tr>
+                <tr><td><kbd>Ctrl</kbd>+<kbd>S</kbd></td><td class="wrap">파일 저장</td></tr>
+                <tr><td><kbd>Ctrl</kbd>+<kbd>`</kbd></td><td class="wrap">터미널 패널 접기 / 펴기</td></tr>
+                <tr><td><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>`</kbd></td><td class="wrap">새 터미널 탭</td></tr>
+                <tr><td><kbd>Ctrl</kbd>+<kbd>C</kbd> / <kbd>V</kbd></td><td class="wrap">터미널 선택 복사 / 중단(<code>^C</code>) / 붙여넣기</td></tr>
+                <tr><td><kbd>Esc</kbd></td><td class="wrap">ROS2, 파일 전송, 포트 포워딩 화면 닫기</td></tr>
+              </tbody>
+            </table>
+          </div>
         </details>
       </div>
     </div>
   </section>
 
-  <section class="section section--band" id="help">
+  <section class="section" id="help">
     <div class="container split">
-      <div class="head"><h2>문제 해결</h2><p class="lead">잘 안 될 때.</p></div>
+      <div class="head">
+        <span class="sec-index">11 / TROUBLESHOOTING</span>
+        <h2>문제 해결</h2>
+        <p class="lead">연결이나 기능이 기대대로 동작하지 않을 때 점검 항목입니다.</p>
+      </div>
       <div>
         <details>
-          <summary>증상별 확인할 것</summary>
-          <div class="table"><table>
-            <thead><tr><th scope="col">증상</th><th scope="col">확인할 것</th></tr></thead>
-            <tbody>
-              <tr><td class="wrap">"응답이 없어요"</td><td class="wrap">기기 전원과 네트워크, 같은 공유기인지, IP가 바뀌지 않았는지</td></tr>
-              <tr><td class="wrap">"인증 실패"</td><td class="wrap">사용자 이름, 비밀번호. 키 인증이면 키 파일 경로</td></tr>
-              <tr><td class="wrap">"비밀번호 로그인을 막아 두었어요"</td><td class="wrap">그 기기는 SSH 키로만 접속돼요. ① 등록된 키가 있으면 인증 방식을 "SSH 키"로 ② 없으면 <code>ssh-keygen -t ed25519</code>로 만든 뒤 <code>id_ed25519.pub</code>를 젯슨 <code>~/.ssh/authorized_keys</code>에 추가 ③ 본인 젯슨이면 <code>/etc/ssh/sshd_config.d/</code>의 <code>PasswordAuthentication no</code>를 <code>yes</code>로 바꾸고 <code>sudo systemctl restart ssh</code></td></tr>
-              <tr><td class="wrap">암호 걸린 SSH 키</td><td class="wrap"><code>ssh-add</code>로 ssh-agent에 등록한 뒤 연결</td></tr>
-              <tr><td class="wrap">ROS2 목록이 비어 있음</td><td class="wrap">노드가 실행 중인지, <code>~/.bashrc</code>에 ROS <code>setup.bash</code>를 source하는 줄이 있는지</td></tr>
-              <tr><td class="wrap">시리얼 "다른 프로그램이 쓰고 있어요"</td><td class="wrap">PuTTY, Arduino IDE가 같은 포트를 열고 있는지</td></tr>
-              <tr><td class="wrap">시리얼 글자가 깨짐</td><td class="wrap">속도(baud). 젯슨 디버그 콘솔은 115200</td></tr>
-              <tr><td class="wrap">플러그인이 켜지지 않거나 이상해요</td><td class="wrap">환경 설정 → 플러그인 관리에서 "다시 허용"이 필요한지 확인하세요(팩 파일이 바뀌면 꺼져요). 문제가 계속되면 앱을 <code>--safe-mode</code>로 시작하면 내가 설치한 팩을 모두 읽지 않아요</td></tr>
-              <tr><td class="wrap">시스템 모니터가 비어 있음</td><td class="wrap">Linux가 아니거나 <code>/proc</code>, <code>/sys</code>를 읽을 수 없는 기기 (젯슨이 아니어도 일반 리눅스는 표시돼요)</td></tr>
-              <tr><td class="wrap">파일이 편집기로 안 열림</td><td class="wrap">5MB 초과, 바이너리, UTF-8이 아닌 파일은 열지 않아요 (원본 보호)</td></tr>
-            </tbody>
-          </table></div>
+          <summary>증상별 확인할 것 (10항목)</summary>
+          <div class="table">
+            <table>
+              <thead><tr><th scope="col">증상</th><th scope="col">확인할 것</th></tr></thead>
+              <tbody>
+                <tr><td class="wrap">"응답이 없어요"</td><td class="wrap">기기 전원, 같은 네트워크 여부, IP 변경 여부를 확인하세요.</td></tr>
+                <tr><td class="wrap">"인증 실패"</td><td class="wrap">사용자 이름, 비밀번호, 또는 키 인증 시 개인 키 경로를 확인하세요.</td></tr>
+                <tr><td class="wrap">"비밀번호 로그인을 막아 두었어요"</td><td class="wrap">SSH 키 전용 기기입니다. 키가 있으면 인증 방식을 "SSH 키"로 바꾸고, 없으면 <code>ssh-keygen -t ed25519</code> 생성 후 <code>id_ed25519.pub</code>을 기기 <code>~/.ssh/authorized_keys</code>에 등록하세요.</td></tr>
+                <tr><td class="wrap">암호 걸린 SSH 키</td><td class="wrap"><code>ssh-add</code>로 ssh-agent에 등록한 뒤 연결하세요.</td></tr>
+                <tr><td class="wrap">ROS2 목록이 비어 있음</td><td class="wrap">노드 실행 여부와 <code>~/.bashrc</code>의 <code>setup.bash</code> source 줄을 확인하세요.</td></tr>
+                <tr><td class="wrap">시리얼 "다른 프로그램이 쓰고 있어요"</td><td class="wrap">PuTTY, Arduino IDE 등 다른 프로그램이 같은 포트를 점유 중인지 확인하세요.</td></tr>
+                <tr><td class="wrap">시리얼 글자가 깨짐</td><td class="wrap">보율(baud)을 확인하세요. 젯슨 디버그 콘솔 기본값은 115200입니다.</td></tr>
+                <tr><td class="wrap">플러그인이 꺼지거나 이상함</td><td class="wrap">플러그인 관리에서 "다시 허용" 필요 여부를 확인하세요(파일 변경 시 자동 꺼짐). 계속 문제가 나면 <code>--safe-mode</code>로 실행해 설치 팩을 비활성화할 수 있습니다.</td></tr>
+                <tr><td class="wrap">시스템 모니터가 비어 있음</td><td class="wrap">Linux가 아니거나 <code>/proc</code>, <code>/sys</code>를 읽을 수 없는 환경입니다.</td></tr>
+                <tr><td class="wrap">파일이 편집기로 안 열림</td><td class="wrap">5MB 초과, 바이너리, 비-UTF-8 파일은 원본 보호를 위해 열지 않습니다.</td></tr>
+              </tbody>
+            </table>
+          </div>
         </details>
-        <p class="note" style="margin-top: var(--space-md)">그래도 안 되면 <a href="https://github.com/Dawnilove/JetDeck/issues">Issues</a>에 증상과 앱 버전(연결 관리 화면 왼쪽 위 <code>vX.Y.Z</code>)을 적어 주세요.</p>
+        <p class="note" style="margin-top: var(--space-md)">해결되지 않으면 <a href="https://github.com/DotoriLab/JetDeck/issues">GitHub Issues</a>에 증상과 앱 버전(연결 관리 화면 왼쪽 위 <code>vX.Y.Z</code>)을 남겨 주세요.</p>
       </div>
     </div>
   </section>
 
-  <section class="section" id="versions">
+  <section class="section section--band" id="versions">
     <div class="container split">
-      <div class="head"><h2>예전 버전 받기</h2><p class="lead">예전 버전이 필요할 때 받으세요. 최신 버전을 권장해요.</p></div>
-      <ul id="vlist"><li>목록을 불러오는 중…</li></ul>
+      <div class="head">
+        <span class="sec-index">12 / RELEASES</span>
+        <h2>릴리스 기록 · 이전 버전</h2>
+        <p class="lead">최신 버전(<code>v6.1.3</code>) 사용을 권장합니다. 이전 설치 파일과 릴리스 노트도 바로 받을 수 있습니다.</p>
+      </div>
+      <ul id="vlist">
+        <li><b>v6.1.3</b><span class="note">최신 보안 수정</span><a href="https://github.com/DotoriLab/JetDeck/releases/tag/v6.1.3">GitHub Release</a><a href="https://github.com/DotoriLab/JetDeck/blob/main/docs/releases/v6.1.3.md">릴리스 노트</a></li>
+        <li><b>v6.1.2</b><span class="note">보안 후속 수정</span><a href="https://github.com/DotoriLab/JetDeck/blob/main/docs/releases/v6.1.2.md">릴리스 노트</a></li>
+        <li><b>v6.1.1</b><span class="note">시리얼 읽기 보안 수정</span><a href="https://github.com/DotoriLab/JetDeck/blob/main/docs/releases/v6.1.1.md">릴리스 노트</a></li>
+        <li><b>v6.1.0</b><span class="note">플러그인 시리얼 읽기 권한</span><a href="https://github.com/DotoriLab/JetDeck/blob/main/docs/releases/v6.1.0.md">릴리스 노트</a></li>
+        <li><b>v6.0.0</b><span class="note">플러그인 SFTP · 터널 권한</span><a href="https://github.com/DotoriLab/JetDeck/blob/main/docs/releases/v6.0.0.md">릴리스 노트</a></li>
+        <li><b>전체</b><a href="https://github.com/DotoriLab/JetDeck/releases">GitHub Releases에서 모든 버전 보기</a></li>
+      </ul>
     </div>
   </section>
 
-  <section class="section section--band" id="roadmap">
+  <section class="section" id="roadmap">
     <div class="container">
-      <div class="head"><h2>로드맵</h2></div>
-      <div class="table"><table>
-        <thead><tr><th scope="col">버전</th><th scope="col">계획</th></tr></thead>
-        <tbody>
-          <tr><td>4.0 (출시)</td><td class="wrap">폴더 전송, 스니펫, ROS2 서비스와 파라미터와 bag, VNC와 RDP, Docker, 모니터 기록과 프로세스와 AI 활동, 기기 화면, 대시보드, 영상 입력 미리보기, X11, 영어 화면</td></tr>
-          <tr><td>4.0.x</td><td class="wrap">설치판에서 나온 불편 수정, 새 기능 화면 사진 보강, 영어 화면 다듬기</td></tr>
-          <tr><td>4.1, 4.2, 4.3 (출시)</td><td class="wrap">시작 화면, 빌드 도구(colcon, catkin_make, 오류 줄에서 파일로 이동), 원격 파일 검색과 전체 바꾸기, Git 상태 / systemd 서비스 시작과 정지, journalctl 실시간, 기기 점검(온도, Wi-Fi, SMART, 실패한 서비스 알림) / 설정 내보내기와 가져오기, AI가 터미널 읽기(승인, 비밀 가리기)</td></tr>
-          <tr><td>4.4 (출시)</td><td class="wrap">터미널 출력 검색과 로그 저장, 진단 정보 저장, 설정 가져오기 덮어쓰기, 편집기 단축키 바로가기</td></tr>
-          <tr><td>4.5 (출시)</td><td class="wrap">기기 관리 확장: apt 업데이트 확인과 설치, 디스크 정리 도우미(큰 폴더 보기, 미리보기 후 정리), 전원과 부팅 설정(부팅 대상, 예약 재부팅과 종료). 설치와 정리는 항상 확인창을 거쳐요</td></tr>
-          <tr><td>4.6 (출시)</td><td class="wrap">원격 파일 비교(diff), 편집기 탭 복원</td></tr>
-          <tr><td>5.0 (출시)</td><td class="wrap">플러그인 1단계: 파일에 명령과 표시 방식(글자, 표), 버튼, 확인창을 적으면 화면에 기능이 생겨요. 팩(묶음) 단위로 배포하고, 예제 팩과 첫 공식 팩(기기 관리 등)을 함께 제공해요</td></tr>
-          <tr><td>5.1 (출시)</td><td class="wrap">플러그인 2단계 앞부분: 흐르는 출력(실시간 로그), 입력 폼. 서비스 로그 따라 보기와 ROS2 토픽 실시간 보기(베타) 팩을 함께 제공해요</td></tr>
-          <tr><td>5.2 (출시)</td><td class="wrap">플러그인 2단계 중간: 시계열 그래프. 공식 "센서 그래프"(온도, 메모리, 부하 평균, GPU, 팬)를 함께 제공해요</td></tr>
-          <tr><td>5.3 (출시)</td><td class="wrap">플러그인 2단계 뒷부분: 탐색기 배지(공식 "개발 도구" 팩의 Git 상태 배지, 기본 꺼짐). <b>보안 수정</b>: 팩 항목과 탐색기가 실행하는 git 명령이 믿을 수 없는 저장소의 설정으로 기기에서 코드를 실행할 수 있던 문제. 자세히는 <a href="https://github.com/Dawnilove/JetDeck/blob/main/docs/releases/v5.3.0.md">릴리스 노트</a></td></tr>
-          <tr><td>5.4 (출시)</td><td class="wrap">ROS2 launch와 bag을 팩으로 옮겨 보기: 공식 "ROS2 실시간, launch, bag" 팩(베타, 기본 꺼짐)에 launch 실행, bag 재생과 녹화, 팩 항목의 정지 유예(<code>stopGrace</code>). 내장 ROS2 화면은 그대로. <a href="https://github.com/Dawnilove/JetDeck/blob/main/docs/releases/v5.4.0.md">릴리스 노트</a></td></tr>
-          <tr><td>5.5 (출시)</td><td class="wrap">플러그인 모음 1단계: 앱 안 <b>모음</b> 탭에서 서명된 목록의 팩을 확인하고 설치(관리자가 올린 팩만). 첫 공개 팩 3개. <a href="https://dawnilove.github.io/JetDeck/packs/">목록 페이지</a>, <a href="https://github.com/Dawnilove/JetDeck/blob/main/docs/releases/v5.5.0.md">릴리스 노트</a></td></tr>
-          <tr><td>5.6 (출시)</td><td class="wrap">플러그인 모음 2단계: 철회된 팩 자동 끄기(하루 1번 확인), 업데이트 표시, 신고 버튼, 팩 제출 절차(PR 양식, 자동 검사, 관리자 심사). <a href="https://github.com/Dawnilove/JetDeck/blob/main/docs/releases/v5.6.0.md">릴리스 노트</a></td></tr>
-          <tr><td>6.0 (출시)</td><td class="wrap">플러그인 3단계: 팩이 앱 기능 권한(파일 받기, 올리기, 터널)을 선언해 쓰는 연결과 전송 팩. 공식 베타 팩 2개(기본 꺼짐). <a href="https://github.com/Dawnilove/JetDeck/blob/main/docs/releases/v6.0.0.md">릴리스 노트</a></td></tr>
-          <tr><td>6.1 (출시)</td><td class="wrap">플러그인 3단계 이어서: 팩이 이 PC의 시리얼 포트를 읽기만 하는 권한(<code>serial.read</code>). 포트는 실행할 때마다 직접 고르고, 공식 베타 팩 <code>uart-log</code>(기본 꺼짐). <a href="https://github.com/Dawnilove/JetDeck/blob/main/docs/releases/v6.1.0.md">릴리스 노트</a></td></tr>
-          <tr><td>6.1.1 (출시)</td><td class="wrap">시리얼 읽기 보안 후속 수정: 같은 모델 보드 교체 감지, 보이지 않는 글자 정리, 팩 검사 범위 맞춤. <a href="https://github.com/Dawnilove/JetDeck/blob/main/docs/releases/v6.1.1.md">릴리스 노트</a></td></tr>
-          <tr><td>6.1.2 (출시)</td><td class="wrap">보안 후속 수정: 읽기 root 제한 강화, 화면 속임 글자 추가 차단, 닫힌 소켓의 터널 채널 정리. <a href="https://github.com/Dawnilove/JetDeck/blob/main/docs/releases/v6.1.2.md">릴리스 노트</a></td></tr>
-          <tr><td>6.1.3 (출시)</td><td class="wrap">보안 후속 수정: 팩 폴더 보기가 Device에서 읽는 항목 수와 시간에 상한. <a href="https://github.com/Dawnilove/JetDeck/blob/main/docs/releases/v6.1.3.md">릴리스 노트</a></td></tr>
-          <tr><td>6.1 이후 (보류)</td><td class="wrap">스크립트형 플러그인(JS): 권한 선언, 서명, 격리 조건이 갖춰질 때만 검토해요</td></tr>
-          <tr><td colspan="2" class="wrap">순서는 바뀔 수 있어요. 바라는 기능은 <a href="https://github.com/Dawnilove/JetDeck/issues">Issues</a>에 남겨 주세요.</td></tr>
-        </tbody>
-      </table></div>
+      <div class="head">
+        <span class="sec-index">13 / ROADMAP</span>
+        <h2>개발 연혁 · 로드맵</h2>
+      </div>
+      <div class="table">
+        <table>
+          <thead><tr><th scope="col">버전</th><th scope="col">내용</th></tr></thead>
+          <tbody>
+            <tr><td>6.1.3 (최신)</td><td class="wrap">보안 후속 수정: 팩 폴더 보기(<code>list</code>)의 Device 읽기 항목 수(2001개)와 시간(10초) 상한 적용. <a href="https://github.com/DotoriLab/JetDeck/blob/main/docs/releases/v6.1.3.md">릴리스 노트</a></td></tr>
+            <tr><td>6.1.2 (출시)</td><td class="wrap">보안 후속 수정: 읽기 <code>root</code> 제한 강화, 화면 속임 글자 추가 차단, 닫힌 소켓의 터널 채널 정리. <a href="https://github.com/DotoriLab/JetDeck/blob/main/docs/releases/v6.1.2.md">릴리스 노트</a></td></tr>
+            <tr><td>6.1.1 (출시)</td><td class="wrap">시리얼 읽기 보안 후속 수정: 같은 모델 보드 교체 감지, 보이지 않는 글자 정리, 팩 검사 범위 맞춤. <a href="https://github.com/DotoriLab/JetDeck/blob/main/docs/releases/v6.1.1.md">릴리스 노트</a></td></tr>
+            <tr><td>6.1.0 (출시)</td><td class="wrap">플러그인 3단계 이어서: 이 PC 시리얼 포트 읽기 전용 권한(<code>serial.read</code>)과 공식 베타 팩 <code>uart-log</code>. <a href="https://github.com/DotoriLab/JetDeck/blob/main/docs/releases/v6.1.0.md">릴리스 노트</a></td></tr>
+            <tr><td>6.0.0 (출시)</td><td class="wrap">플러그인 3단계: 팩 권한 선언(<code>sftp.read</code>, <code>sftp.write</code>, <code>tunnel</code>)과 공식 베타 팩 <code>file-transfer</code>, <code>web-tunnel</code>. <a href="https://github.com/DotoriLab/JetDeck/blob/main/docs/releases/v6.0.0.md">릴리스 노트</a></td></tr>
+            <tr><td>5.6.0 (출시)</td><td class="wrap">플러그인 모음 2단계: 철회 팩 자동 끄기, 업데이트 표시, 신고, 커뮤니티 PR 제출 절차. <a href="https://github.com/DotoriLab/JetDeck/blob/main/docs/releases/v5.6.0.md">릴리스 노트</a></td></tr>
+            <tr><td>5.5.0 (출시)</td><td class="wrap">플러그인 모음 1단계: Ed25519 서명 목록 기반 모음 탭과 공개 팩 3종. <a href="packs/">모음 페이지</a> · <a href="https://github.com/DotoriLab/JetDeck/blob/main/docs/releases/v5.5.0.md">릴리스 노트</a></td></tr>
+            <tr><td>5.0 — 5.4 (출시)</td><td class="wrap">선언형 JSON 플러그인 팩 도입: 명령·표·버튼(5.0), 실시간 로그·입력 칸(5.1), 시계열 그래프(5.2), 탐색기 배지·Git 보안 수정(5.3), ROS2 launch·bag 베타 팩(5.4). <a href="https://github.com/DotoriLab/JetDeck/blob/main/docs/releases/v5.4.0.md">v5.4.0 노트</a></td></tr>
+            <tr><td>4.0 — 4.6 (출시)</td><td class="wrap">폴더 전송, 스니펫, ROS2 서비스·파라미터·bag, VNC·RDP·X11, Docker, 대시보드, 카메라 미리보기, 빌드·검색·Git, systemd, 기기 점검·관리 4탭, 원격 diff·탭 복원, AI 터미널 읽기 승인.</td></tr>
+            <tr><td>6.1 이후 (보류)</td><td class="wrap">스크립트형 플러그인(JS): 권한 선언, 서명, 격리 조건이 충분히 검증될 때만 검토합니다. 제안은 <a href="https://github.com/DotoriLab/JetDeck/issues">Issues</a>에 남겨 주세요.</td></tr>
+          </tbody>
+        </table>
+      </div>
     </div>
   </section>
 
-  <section class="section" id="tech">
+  <section class="section section--band" id="tech">
     <div class="container split">
-      <div class="head"><h2>만든 기술</h2><p class="lead">기기에는 아무것도 설치하지 않고 SSH로만 동작해요.</p></div>
+      <div class="head">
+        <span class="sec-index">14 / STACK</span>
+        <h2>기술 구성</h2>
+        <p class="lead">기기에는 아무것도 설치하지 않고 표준 SSH/SFTP 위에서 동작합니다.</p>
+      </div>
       <div>
-        <p class="note">Electron 45, React 19, TypeScript, ssh2(SSH, SFTP, 포워딩), xterm.js(터미널), Monaco Editor(편집기), serialport(시리얼), noVNC(기기 화면), electron-updater(자동 업데이트). 빌드는 electron-vite + electron-builder(Windows NSIS와 포터블, Linux AppImage).</p>
-        <p class="note" style="margin-top: var(--space-xs)">noVNC는 <a href="https://github.com/novnc/noVNC/blob/master/LICENSE.txt">MPL-2.0 라이선스</a>로 제공돼요.</p>
+        <p class="note">Electron 45, React 19, TypeScript, ssh2(SSH · SFTP · 포트 포워딩), xterm.js(터미널), Monaco Editor(원격 편집), serialport(시리얼 콘솔 · 읽기 권한), noVNC(내장 VNC 뷰어), electron-updater(자동 업데이트). 빌드는 electron-vite와 electron-builder(Windows NSIS · 포터블, Linux x64 · arm64 AppImage)를 사용합니다.</p>
+        <p class="note" style="margin-top: var(--space-xs)">noVNC는 <a href="https://github.com/novnc/noVNC/blob/master/LICENSE.txt">MPL-2.0 라이선스</a>를 따릅니다.</p>
       </div>
     </div>
   </section>
 
   <section class="final">
     <div class="container">
-      <h2>젯슨 작업, 오늘부터 한 창에서</h2>
-      <p>개인, 교육 목적이라면 무료예요.</p>
-      <div class="hero__actions"><a class="btn btn--primary" data-dl="win" href="https://github.com/Dawnilove/JetDeck/releases/latest">Windows용 무료 다운로드</a><a class="btn" href="#install">다른 OS 보기</a></div>
+      <div class="final__copy">
+        <h2>젯슨 작업, 오늘부터 한 창에서</h2>
+        <p>Apache-2.0 오픈소스. Windows와 Linux(x64 · arm64)에서 무료로 쓸 수 있습니다.</p>
+      </div>
+      <div class="hero__actions">
+        <a class="btn btn--primary" data-dl="win" href="https://github.com/DotoriLab/JetDeck/releases/latest">Windows 설치판 받기</a>
+        <a class="btn" href="#install">모든 OS 패키지 보기</a>
+      </div>
     </div>
   </section>
 </main>
 
-<footer class="footer">
+<footer class="footer" aria-label="DotoriLab 통합 푸터">
   <div class="container">
-    <p class="footer__mark"><img src="icon.png" alt="">JetDeck</p>
-    <nav class="footer__links" aria-label="바닥 링크">
-      <a href="https://github.com/Dawnilove/JetDeck">GitHub</a>
-      <a href="https://github.com/Dawnilove/JetDeck/tree/main/docs/releases">릴리스 노트</a>
-      <a href="#roadmap">로드맵</a>
-      <a href="https://github.com/Dawnilove/JetDeck/issues">버그 신고</a>
-    </nav>
-    <p>Copyright © 2026 Dawnilove. 코드는 <a href="https://github.com/Dawnilove/JetDeck/blob/main/LICENSE">Apache-2.0</a>, <a href="https://github.com/Dawnilove/JetDeck">소스 코드</a>. 이름과 로고는 <a href="https://github.com/Dawnilove/JetDeck/blob/main/TRADEMARKS.md">별도 정책</a>을 따라요.</p>
+    <div class="footer__grid">
+      <div class="footer__brand">
+        <p class="footer__mark"><img src="icon.png" alt="">DotoriLab · JetDeck</p>
+        <p>NVIDIA Jetson과 리눅스 임베디드 보드를 위한 계측 워크벤치. 터미널, 원격 편집, 시스템 모니터, ROS2, 시리얼, 플러그인 팩을 한 창에 담았습니다.</p>
+      </div>
+      <div>
+        <p class="footer__col-title">DOTORILAB 제품군</p>
+        <ul class="footer__list">
+          <li><a href="https://dotorilab.github.io/Beot/">Beot — AI 팀 협업 워크벤치</a></li>
+          <li><a href="https://dotorilab.github.io/clew/">clew — 에이전트 규칙 · 관측</a></li>
+          <li><a href="https://dotorilab.github.io/Sky_Farm/">Sky_Farm — 데스크톱 하늘 섬</a></li>
+          <li><a href="https://dotorilab.github.io/JetDeck/" aria-current="page">JetDeck — 임베디드 계측 워크벤치</a></li>
+          <li><a href="https://dotorilab.github.io/Kinema/">Kinema — 로보틱스 운동학 샌드박스</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="footer__col-title">JETDECK 문서 · 저장소</p>
+        <ul class="footer__list">
+          <li><a href="https://github.com/DotoriLab/JetDeck">GitHub 저장소</a></li>
+          <li><a href="packs/">서명된 플러그인 모음 (packs/)</a></li>
+          <li><a href="https://github.com/DotoriLab/JetDeck/tree/main/docs/plugins">플러그인 제작 · 권한 문서</a></li>
+          <li><a href="https://github.com/DotoriLab/JetDeck/tree/main/docs/releases">릴리스 노트 (v6.1.3)</a></li>
+          <li><a href="https://github.com/DotoriLab/JetDeck/issues">이슈 · 버그 신고</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer__bottom">
+      <span>© 2026 DotoriLab. 코드는 <a href="https://github.com/DotoriLab/JetDeck/blob/main/LICENSE">Apache-2.0</a>, 이름과 로고는 <a href="https://github.com/DotoriLab/JetDeck/blob/main/TRADEMARKS.md">상표 정책</a>을 따릅니다.</span>
+      <span class="mono">DotoriLab / JetDeck v6.1.3</span>
+    </div>
   </div>
 </footer>
 
 <script>
-// 첫 화면: 누를 때만 창 다섯 개가 한 창의 칸으로 들어간다 (자동 모션 없음).
+// 1) 라이트/다크 수동 전환 (시스템 prefers-color-scheme 기본 존중)
 (function () {
-  var deck = document.getElementById("deck"), btn = document.getElementById("deck-toggle"), note = document.getElementById("deck-note");
+  var btn = document.getElementById("theme-toggle");
+  if (!btn) return;
+  btn.hidden = false;
+  var mq = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)");
+  function currentTheme() {
+    var attr = document.documentElement.getAttribute("data-theme");
+    if (attr === "light" || attr === "dark") return attr;
+    return mq && mq.matches ? "dark" : "light";
+  }
+  function syncLabel() {
+    var t = currentTheme();
+    btn.setAttribute("aria-label", t === "dark" ? "라이트 모드로 전환" : "다크 모드로 전환");
+    btn.title = t === "dark" ? "라이트 모드로 전환" : "다크 모드로 전환";
+  }
+  btn.addEventListener("click", function () {
+    var next = currentTheme() === "dark" ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", next);
+    try { localStorage.setItem("jetdeck-site-theme", next); } catch (e) {}
+    syncLabel();
+  });
+  syncLabel();
+})();
+
+// 2) 첫 화면 5 -> 1 워크벤치 정렬 인터랙션 (자동 모션 없음)
+(function () {
+  var deck = document.getElementById("deck");
+  var btn = document.getElementById("deck-toggle");
+  var note = document.getElementById("deck-note");
+  var stateLabel = document.getElementById("deck-state-label");
+  if (!deck || !btn) return;
   btn.hidden = false;
   function toggle() {
     var merge = deck.dataset.state === "scattered";
     deck.dataset.state = merge ? "merged" : "scattered";
     btn.textContent = merge ? "다시 흩어 놓기" : "한 창으로 합치기";
-    note.textContent = merge ? "창 다섯 개가 JetDeck 한 창의 칸으로 들어갔어요." : "창 다섯 개가 다시 흩어졌어요.";
+    note.textContent = merge ? "창 다섯 개가 JetDeck 한 창의 칸으로 정렬됐습니다." : "창 다섯 개가 다시 흩어졌습니다.";
+    if (stateLabel) stateLabel.textContent = merge ? "UNIFIED WORKSPACE (1)" : "SCATTERED (5)";
   }
   btn.addEventListener("click", toggle);
   deck.addEventListener("click", toggle);
 })();
 
-// 화면 고르기: 왼쪽 목록에서 고른 화면 1개만 보인다. 스크립트가 없으면 모두 보인다.
+// 3) 화면 도감 탭 전환 (키보드 방향키 지원, 노스크립트 시 전체 표시)
 (function () {
-  var list = document.querySelector(".shots__tabs"), panels = document.querySelectorAll(".shot-panel"), tabs = [];
+  var list = document.querySelector(".shots__tabs");
+  var panels = document.querySelectorAll(".shot-panel");
+  if (!list || !panels.length) return;
+  var tabs = [];
   panels.forEach(function (p, i) {
-    p.id = "shot-" + i; p.setAttribute("role", "tabpanel"); p.setAttribute("aria-labelledby", "shot-tab-" + i);
+    p.id = "shot-" + i;
+    p.setAttribute("role", "tabpanel");
+    p.setAttribute("aria-labelledby", "shot-tab-" + i);
     var b = document.createElement("button");
-    b.type = "button"; b.id = "shot-tab-" + i; b.textContent = p.dataset.name;
-    b.setAttribute("role", "tab"); b.setAttribute("aria-controls", p.id);
+    b.type = "button";
+    b.id = "shot-tab-" + i;
+    b.setAttribute("role", "tab");
+    b.setAttribute("aria-controls", p.id);
+    var no = document.createElement("span");
+    no.className = "tab-no";
+    no.textContent = (i < 9 ? "0" : "") + (i + 1);
+    var label = document.createElement("span");
+    label.textContent = p.dataset.name;
+    b.append(no, label);
     b.addEventListener("click", function () { select(i); });
     b.addEventListener("keydown", function (e) {
-      var n = e.key === "ArrowDown" ? i + 1 : e.key === "ArrowUp" ? i - 1 : null;
+      var n = null;
+      if (e.key === "ArrowDown" || e.key === "ArrowRight") n = i + 1;
+      else if (e.key === "ArrowUp" || e.key === "ArrowLeft") n = i - 1;
       if (n === null) return;
-      e.preventDefault(); n = (n + tabs.length) % tabs.length; select(n); tabs[n].focus();
+      e.preventDefault();
+      n = (n + tabs.length) % tabs.length;
+      select(n);
+      tabs[n].focus();
     });
-    tabs.push(b); list.append(b);
+    tabs.push(b);
+    list.append(b);
   });
   function select(k) {
-    tabs.forEach(function (b, i) { b.setAttribute("aria-selected", i === k); b.tabIndex = i === k ? 0 : -1; panels[i].classList.toggle("is-active", i === k); });
+    tabs.forEach(function (b, i) {
+      b.setAttribute("aria-selected", String(i === k));
+      b.tabIndex = i === k ? 0 : -1;
+      panels[i].classList.toggle("is-active", i === k);
+    });
   }
   select(0);
 })();
 
-// 설치 파일 이름에 버전이 붙어서 고정 링크를 쓸 수 없으니 릴리스 목록에서 찾아 연결한다. 실패하면 기본 링크(Releases 페이지)가 남는다.
-var KINDS = [["설치", /Setup-.*\.exe$/], ["포터블", /portable\.exe$/], ["Linux", /x86_64\.AppImage$/], ["Linux arm64", /arm64\.AppImage$/]];
-function pick(rel, re) { return rel.assets.find(function (a) { return re.test(a.name); }); }
-function link(text, href) { var a = document.createElement("a"); a.textContent = text; a.href = href; return a; }
-
-fetch("https://api.github.com/repos/Dawnilove/JetDeck/releases?per_page=100")
-  .then(function (r) { return r.ok ? r.json() : Promise.reject(); })
-  .then(function (rels) {
-    rels = rels.filter(function (r) { return !r.draft && !r.prerelease; });
-    var latest = rels[0];
-    [["win", KINDS[0][1]], ["portable", KINDS[1][1]], ["linux", KINDS[2][1]], ["linux-arm", KINDS[3][1]]].forEach(function (p) {
-      var a = pick(latest, p[1]);
-      if (a) document.querySelectorAll('[data-dl="' + p[0] + '"]').forEach(function (el) { el.href = a.browser_download_url; });
-    });
-    document.getElementById("ver").textContent = "최신 버전 " + latest.tag_name;
-
-    var ul = document.getElementById("vlist");
-    ul.textContent = "";
-    rels.forEach(function (rel) {
-      var li = document.createElement("li");
-      var b = document.createElement("b");
-      b.textContent = rel.tag_name;
-      var d = document.createElement("span");
-      d.className = "note";
-      d.textContent = rel.published_at.slice(0, 10);
-      li.append(b, d);
-      KINDS.forEach(function (k) {
-        var a = pick(rel, k[1]);
-        if (a) li.append(link(k[0], a.browser_download_url));
+// 4) GitHub Releases 최신 설치 파일 자동 연결 (실패 시 v6.1.3 기본 링크 유지)
+(function () {
+  var KINDS = [
+    ["설치", /Setup-.*\.exe$/],
+    ["포터블", /portable\.exe$/],
+    ["Linux x64", /x86_64\.AppImage$/],
+    ["Linux arm64", /arm64\.AppImage$/]
+  ];
+  function pick(rel, re) {
+    return (rel.assets || []).find(function (a) { return re.test(a.name); });
+  }
+  function mkLink(text, href) {
+    var a = document.createElement("a");
+    a.textContent = text;
+    a.href = href;
+    return a;
+  }
+  fetch("https://api.github.com/repos/DotoriLab/JetDeck/releases?per_page=100")
+    .then(function (r) { return r.ok ? r.json() : Promise.reject(); })
+    .then(function (rels) {
+      rels = rels.filter(function (r) { return !r.draft && !r.prerelease; });
+      if (!rels.length) return;
+      var latest = rels[0];
+      [["win", KINDS[0][1]], ["portable", KINDS[1][1]], ["linux", KINDS[2][1]], ["linux-arm", KINDS[3][1]]].forEach(function (p) {
+        var a = pick(latest, p[1]);
+        if (a) {
+          document.querySelectorAll('[data-dl="' + p[0] + '"]').forEach(function (el) {
+            el.href = a.browser_download_url;
+          });
+        }
       });
-      li.append(link("릴리스 노트", "https://github.com/Dawnilove/JetDeck/blob/main/docs/releases/" + rel.tag_name + ".md"));
-      ul.append(li);
+      var verEl = document.getElementById("ver");
+      if (verEl) verEl.textContent = "최신 버전 " + latest.tag_name + " · Apache-2.0 · 기기 추가 설치 0개";
+      var navVer = document.getElementById("nav-ver");
+      if (navVer) {
+        navVer.textContent = latest.tag_name;
+        navVer.href = "https://github.com/DotoriLab/JetDeck/blob/main/docs/releases/" + latest.tag_name + ".md";
+      }
+      var ul = document.getElementById("vlist");
+      if (!ul) return;
+      ul.textContent = "";
+      rels.forEach(function (rel) {
+        var li = document.createElement("li");
+        var b = document.createElement("b");
+        b.textContent = rel.tag_name;
+        var d = document.createElement("span");
+        d.className = "note mono";
+        d.textContent = (rel.published_at || "").slice(0, 10);
+        li.append(b, d);
+        KINDS.forEach(function (k) {
+          var a = pick(rel, k[1]);
+          if (a) li.append(mkLink(k[0], a.browser_download_url));
+        });
+        li.append(mkLink("릴리스 노트", "https://github.com/DotoriLab/JetDeck/blob/main/docs/releases/" + rel.tag_name + ".md"));
+        ul.append(li);
+      });
+    })
+    .catch(function () {
+      /* API 실패 시 정적 v6.1.3 목록과 Releases 기본 링크를 그대로 유지 */
     });
-  })
-  .catch(function () {
-    var ul = document.getElementById("vlist");
-    ul.textContent = "";
-    var li = document.createElement("li");
-    li.append("목록을 불러오지 못했어요. ", link("GitHub Releases에서 보기", "https://github.com/Dawnilove/JetDeck/releases"));
-    ul.append(li);
-  });
+})();
 </script>
 </body>
 </html>
