@@ -12,14 +12,14 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/DotoriLab/JetDeck/releases/tag/v6.1.3"><img src="https://img.shields.io/badge/version-v6.1.3-35690E?style=flat-square" alt="버전 v6.1.3"></a>
+  <a href="https://dotorilab.github.io/JetDeck/"><img src="https://img.shields.io/badge/version-v6.1.3-35690E?style=flat-square" alt="버전 v6.1.3"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-1B1F29?style=flat-square" alt="Apache-2.0 라이선스"></a>
   <a href="https://dotorilab.github.io/JetDeck/"><img src="https://img.shields.io/badge/docs-dotorilab.github.io%2FJetDeck-256D9C?style=flat-square" alt="공식 사이트"></a>
   <img src="https://img.shields.io/badge/platform-Windows%20%7C%20Linux%20x64%20%7C%20arm64-36444C?style=flat-square" alt="Windows, Linux x64, Linux arm64">
 </p>
 
 <p align="center">
-  <a href="https://github.com/DotoriLab/JetDeck/releases/latest"><strong>다운로드 (v6.1.3)</strong></a>
+  <a href="https://dotorilab.github.io/JetDeck/#install"><strong>다운로드 (v6.1.3)</strong></a>
   &nbsp;·&nbsp;
   <a href="https://dotorilab.github.io/JetDeck/"><strong>공식 사이트 · 화면 도감</strong></a>
   &nbsp;·&nbsp;
